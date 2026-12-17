@@ -1,0 +1,49 @@
+# If you prefer the allow list template instead of the deny list, see community template:
+# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
+#
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.log
+
+.DS_Store
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool, specifically when used with LiteIDE
+*.out
+
+# Dependency directories (remove the comment below to include it)
+# vendor/
+
+# Go workspace file
+go.work
+.idea/
+.env
+/log
+# Allow project-specific VS Code settings but ignore user-specific ones
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/keybindings.json
+!.vscode/extensions.json
+# Allow project docs but ignore specific generated docs if needed
+# /docs
+*.toml
+*.swp
+nohup.out
+
+mosavi-group-service
+
+# Generated reports
+reports/
+
+# Wiki cache
+docs/v2/.wiki_cache/
+
+#
+#

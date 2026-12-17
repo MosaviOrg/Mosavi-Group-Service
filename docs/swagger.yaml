@@ -1,0 +1,3245 @@
+basePath: /
+definitions:
+  controller.ExpireOwnerTransfersResponseData:
+    properties:
+      expiredCount:
+        description: number of expired records processed in this run
+        example: 3
+        type: integer
+    type: object
+  controller.GetActiveMembersResponse:
+    properties:
+      groupMembers:
+        items:
+          type: string
+        type: array
+    type: object
+  dto.BurnAfterReadDTO:
+    properties:
+      ttl:
+        description: time to live (seconds)
+        type: integer
+      type:
+        description: type
+        type: integer
+    type: object
+  dto.GroupMetadata:
+    properties:
+      burnAfterRead:
+        allOf:
+        - $ref: '#/definitions/dto.BurnAfterReadDTO'
+        description: burn-after-reading configuration
+      createdAt:
+        description: creation timestamp (milliseconds)
+        type: integer
+      disbanded:
+        description: whether the group is disbanded
+        type: boolean
+      encryptedGenkeyWithClientKey:
+        description: genKey encrypted with the client key
+        type: string
+      encryptedMetadata:
+        description: encrypted metadata
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+      metadataEncryptPubkey:
+        description: metadata encryption public key
+        type: string
+      requireReview:
+        description: whether review is required
+        type: boolean
+      version:
+        description: app version
+        type: string
+    type: object
+  dto.MemberItem:
+    properties:
+      pubkey:
+        description: member public key
+        example: 14d0b912a897cf015b02fe6c3c3d76355e7bf0299e2f98478fd806ec24b98b6f
+        type: string
+      sortId:
+        description: Member ID (used for sorting)
+        example: 1
+        type: integer
+    type: object
+  req.AdminOperationVersionNumber:
+    properties:
+      genkeyVer:
+        description: Generated key version (0 is a valid initial value, so required
+          cannot be used)
+        example: 1
+        type: integer
+      memberVer:
+        description: Member version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+      metadataVer:
+        description: Metadata version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+    type: object
+  req.BurnAfterRead:
+    properties:
+      ttl:
+        description: Time to live (seconds)
+        example: 3600
+        type: integer
+      type:
+        description: 'Type: 0=disabled, 1=enabled'
+        example: 0
+        type: integer
+    type: object
+  req.DisbandGroupVersionNumber:
+    properties:
+      genkeyVer:
+        description: Generated key version (0 is a valid initial value, so required
+          cannot be used)
+        example: 1
+        type: integer
+      memberVer:
+        description: Member version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+      metadataVer:
+        description: Metadata version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+    type: object
+  req.EncryptedKey:
+    properties:
+      action:
+        example: add
+        type: string
+      encryptedKey:
+        description: encrypted key
+        example: slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA=
+        type: string
+      pubkey:
+        description: member public key
+        example: 14d0b912a897cf015b02fe6c3c3d76355e7bf0299e2f98478fd806ec24b98b6f
+        type: string
+    required:
+    - encryptedKey
+    - pubkey
+    type: object
+  req.GenkeyListBodyParams:
+    properties:
+      groupList:
+        description: Group list (required on the first request, may be empty when
+          paging)
+        items:
+          $ref: '#/definitions/req.GroupGenkey'
+        type: array
+    type: object
+  req.GenkeyUpdateMemberGenkey:
+    properties:
+      encryptedKey:
+        description: Encryption key
+        example: slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6...
+        type: string
+      pubkey:
+        description: Member public key
+        example: 14d0b912a897cf015b02fe6c3c3d76355e7bf0299e2f98478fd806ec24b98b6f
+        type: string
+    required:
+    - encryptedKey
+    - pubkey
+    type: object
+  req.GenkeyUpdateMetadata:
+    properties:
+      burnAfterRead:
+        allOf:
+        - $ref: '#/definitions/req.BurnAfterRead'
+        description: Burn-after-reading configuration
+      encryptedGenkeyWithClientKey:
+        description: Generated key encrypted with the client key
+        example: ""
+        type: string
+      encryptedMetadata:
+        description: Encrypted metadata (two-dimensional array)
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+      metadataEncryptPubkey:
+        description: Metadata encryption public key
+        type: string
+    required:
+    - encryptedMetadata
+    - metadataEncryptPubkey
+    type: object
+  req.GenkeyUpdateVersionNumber:
+    properties:
+      genkeyVer:
+        description: Generated key version number
+        example: 3
+        type: integer
+      memberVer:
+        description: Member version number
+        example: 3
+        type: integer
+      metadataVer:
+        description: Metadata version number
+        example: 3
+        type: integer
+    type: object
+  req.GroupGenkey:
+    properties:
+      groupId:
+        description: Group ID
+        example: group123
+        type: string
+      versionNumber:
+        $ref: '#/definitions/req.AdminOperationVersionNumber'
+    required:
+    - groupId
+    type: object
+  req.GroupMemberListBodyParams:
+    properties:
+      groupList:
+        description: Group list (required on the first request, may be empty when
+          paging)
+        items:
+          $ref: '#/definitions/req.GroupMemberVersion'
+        type: array
+    type: object
+  req.GroupMemberVersion:
+    properties:
+      groupId:
+        description: Group ID
+        example: group123
+        type: string
+      versionNumber:
+        $ref: '#/definitions/req.AdminOperationVersionNumber'
+    required:
+    - groupId
+    type: object
+  req.GroupMetadata:
+    properties:
+      burnAfterRead:
+        allOf:
+        - $ref: '#/definitions/req.BurnAfterRead'
+        description: Burn-after-reading configuration
+      encryptedGenkeyWithClientKey:
+        description: Generated key encrypted with the client key
+        example: ""
+        type: string
+      metadataEncryptPubkey:
+        description: Public key used to encrypt the metadata
+        example: d69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c
+        type: string
+      name:
+        description: Group name
+        example: "Biggest group ever ☺️\U0001F643\U0001F618\U0001F970\U0001F60D\U0001F60C"
+        type: string
+      notice:
+        description: notice
+        example: ""
+        type: string
+      picture:
+        description: Group picture URL
+        example: https://example.com/api/v1/download/3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0/da6fd9ac4a00ab7531c4088e67637b1393b3a83c70a20748cb255ee33b76f6b1/fca483a8f7c3eb0e6345f14e516782a1668615da3ab491ab4db46e6382fe8423.PNG
+        type: string
+      requireReview:
+        description: Whether review is required
+        example: false
+        type: boolean
+    required:
+    - name
+    type: object
+  req.GroupMetadataVersion:
+    properties:
+      groupId:
+        description: Group ID
+        example: group123
+        type: string
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.AdminOperationVersionNumber'
+        description: Version information
+    required:
+    - groupId
+    type: object
+  req.GroupSyncVersionNumber:
+    properties:
+      genkeyVer:
+        description: Group key version
+        minimum: 0
+        type: integer
+      memberVer:
+        description: Member version, 0 is allowed (meaning full sync)
+        minimum: 0
+        type: integer
+      metadataVer:
+        description: Metadata version
+        minimum: 0
+        type: integer
+    required:
+    - genkeyVer
+    - memberVer
+    - metadataVer
+    type: object
+  req.GroupUpgradeItem:
+    properties:
+      genkeyVer:
+        type: integer
+      groupId:
+        description: Group ID
+        type: string
+      metadata:
+        $ref: '#/definitions/req.GroupUpgradeMetadata'
+      seed:
+        description: Group seed
+        type: string
+    required:
+    - genkeyVer
+    - groupId
+    - metadata
+    - seed
+    type: object
+  req.GroupUpgradeMetadata:
+    properties:
+      burnAfterRead:
+        allOf:
+        - $ref: '#/definitions/req.BurnAfterRead'
+        description: Burn-after-reading configuration
+      createdAt:
+        description: Creation time (second timestamp)
+        type: integer
+      isDisbanded:
+        type: boolean
+      metadataEncryptPubkey:
+        description: Metadata encryption public key
+        type: string
+      name:
+        description: Group name (encrypted)
+        type: string
+      notice:
+        description: Group notice (encrypted)
+        type: string
+      picture:
+        description: Group picture (encrypted)
+        type: string
+      requireReview:
+        description: Whether review is required
+        type: boolean
+    required:
+    - isDisbanded
+    - metadataEncryptPubkey
+    - name
+    - requireReview
+    type: object
+  req.HandleJoinRequestsMetadata:
+    properties:
+      burnAfterRead:
+        allOf:
+        - $ref: '#/definitions/req.BurnAfterRead'
+        description: Burn-after-reading configuration
+      encryptedGenkeyWithClientKey:
+        description: Generated key encrypted with the client key (conditionally required)
+        type: string
+      encryptedMetadata:
+        description: Encrypted metadata
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+      metadataEncryptPubkey:
+        description: Public key used to encrypt the metadata
+        type: string
+    required:
+    - encryptedMetadata
+    - metadataEncryptPubkey
+    type: object
+  req.HandleJoinRequestsParams:
+    properties:
+      eventList:
+        description: Event list
+        items:
+          type: string
+        type: array
+      genPubkey:
+        description: Generated public key (required when approving)
+        type: string
+      memberGenkeyList:
+        description: Member generated key list (when approving, action="add" means
+          approving the join)
+        items:
+          $ref: '#/definitions/req.MemberGenkeyItem'
+        type: array
+      metadata:
+        allOf:
+        - $ref: '#/definitions/req.HandleJoinRequestsMetadata'
+        description: Group metadata (required when approving)
+      rejectList:
+        description: List of rejected pubkeys
+        items:
+          type: string
+        type: array
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.HandleJoinRequestsVersionNumber'
+        description: Version information
+    required:
+    - versionNumber
+    type: object
+  req.HandleJoinRequestsVersionNumber:
+    properties:
+      genkeyVer:
+        description: Generated key version (0 is a valid initial value, so required
+          cannot be used)
+        example: 1
+        type: integer
+      memberVer:
+        description: Member version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+      metadataVer:
+        description: Metadata version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+    type: object
+  req.MemberGenkey:
+    properties:
+      encryptedKey:
+        description: Encrypted group key ciphertext
+        type: string
+      pubkey:
+        type: string
+    required:
+    - encryptedKey
+    - pubkey
+    type: object
+  req.MemberGenkeyItem:
+    properties:
+      action:
+        description: '"add" means a new member'
+        type: string
+      encryptedKey:
+        description: Encrypted key
+        type: string
+      pubkey:
+        description: Member public key
+        type: string
+    required:
+    - encryptedKey
+    - pubkey
+    type: object
+  req.MemberOperationMetadata:
+    properties:
+      burnAfterRead:
+        allOf:
+        - $ref: '#/definitions/req.BurnAfterRead'
+        description: Burn-after-reading configuration
+      encryptedGenkeyWithClientKey:
+        description: Generated key encrypted with the client key
+        type: string
+      encryptedMetadata:
+        description: 'Encrypted metadata (two-dimensional array: [[key, value], ...])'
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+      metadataEncryptPubkey:
+        description: Public key used to encrypt the metadata
+        type: string
+    required:
+    - encryptedMetadata
+    - metadataEncryptPubkey
+    type: object
+  req.MemberOperationVersionNumber:
+    properties:
+      genkeyVer:
+        description: Generated key version (0 is a valid initial value, so required
+          cannot be used)
+        example: 1
+        type: integer
+      memberVer:
+        description: Member version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+      metadataVer:
+        description: Metadata version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+    type: object
+  req.MemberQuitMetadata:
+    properties:
+      burnAfterRead:
+        allOf:
+        - $ref: '#/definitions/req.BurnAfterRead'
+        description: Burn-after-reading configuration
+      encryptedGenkeyWithClientKey:
+        type: string
+      encryptedMetadata:
+        description: 'Encrypted metadata (two-dimensional array: [[key, value], ...])'
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+      metadataEncryptPubkey:
+        description: Metadata encryption public key
+        type: string
+    required:
+    - encryptedMetadata
+    type: object
+  req.MemberQuitVersionNumber:
+    properties:
+      genkeyVer:
+        description: Generated key version (0 is a valid initial value, so required
+          cannot be used)
+        example: 1
+        type: integer
+      memberVer:
+        description: Member version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+      metadataVer:
+        description: Metadata version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+    type: object
+  req.MetadataListBodyParams:
+    properties:
+      groupList:
+        description: Group list (required on the first request, may be empty when
+          paging)
+        items:
+          $ref: '#/definitions/req.GroupMetadataVersion'
+        type: array
+    type: object
+  req.OwnerTransferMetadata:
+    properties:
+      burnAfterRead:
+        allOf:
+        - $ref: '#/definitions/req.BurnAfterRead'
+        description: Burn-after-reading configuration
+      encryptedGenkeyWithClientKey:
+        description: Generated key encrypted with the client key
+        example: 305597b7d24f88f66f2671f3f6f691470bbb69bb6b5d36c7817020fbda0b7ed7
+        type: string
+      encryptedMetadata:
+        description: 'Encrypted metadata (two-dimensional array: [[key, value], ...])'
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+      metadataEncryptPubkey:
+        description: Public key used to encrypt the metadata
+        example: 1be9ca2182e6e377a8b57854eed6846784a1866f2a6172c4ca0933ddeaff56d5
+        type: string
+    required:
+    - encryptedMetadata
+    - metadataEncryptPubkey
+    type: object
+  req.OwnerTransferVersionNumber:
+    properties:
+      genkeyVer:
+        description: Generated key version (0 is a valid initial value, so required
+          cannot be used)
+        example: 1
+        type: integer
+      memberVer:
+        description: Member version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+      metadataVer:
+        description: Metadata version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+    type: object
+  req.PostAdminOperationParams:
+    properties:
+      adminList:
+        description: Admin list
+        items:
+          type: string
+        type: array
+      eventList:
+        description: Event list
+        items:
+          type: string
+        type: array
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.AdminOperationVersionNumber'
+        description: Version information
+    required:
+    - adminList
+    - eventList
+    - versionNumber
+    type: object
+  req.PostCreateGroupParams:
+    properties:
+      eventList:
+        description: Event list
+        items:
+          type: string
+        type: array
+      genPubkey:
+        description: Generated public key
+        example: d69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c
+        type: string
+      memberGenkeyList:
+        description: Member generated key list
+        items:
+          $ref: '#/definitions/req.EncryptedKey'
+        type: array
+      metadata:
+        allOf:
+        - $ref: '#/definitions/req.GroupMetadata'
+        description: Group metadata
+      seed:
+        description: Seed key
+        example: pm70h9j8cyymnil9veo9pmubsdxd6b08e7o6ne5aiuuk29bj1x9c7r0trgx8wh70
+        type: string
+    required:
+    - eventList
+    - genPubkey
+    - memberGenkeyList
+    - metadata
+    - seed
+    type: object
+  req.PostDecryptionErrorReportParams:
+    properties:
+      data:
+        description: Detailed error data (JSON string)
+        type: string
+      groupId:
+        description: Group ID (optional)
+        example: 4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca
+        type: string
+      traceId:
+        description: Trace ID (optional)
+        example: 2f973c2b-89ab-4c2d-9768-1f07f3b665d7
+        type: string
+      type:
+        description: Error type (groupMetadata, groupGenkey, etc.)
+        example: groupMetadata
+        type: string
+    required:
+    - data
+    - type
+    type: object
+  req.PostDisbandGroupParams:
+    properties:
+      eventList:
+        description: Event list
+        items:
+          type: string
+        type: array
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.DisbandGroupVersionNumber'
+        description: Version information
+    required:
+    - eventList
+    - versionNumber
+    type: object
+  req.PostGenkeyUpdateParams:
+    properties:
+      eventList:
+        description: Nostr event list
+        items:
+          type: string
+        type: array
+      genPubkey:
+        description: Generated public key
+        type: string
+      memberGenkeyList:
+        description: Member genkey list (no action field)
+        items:
+          $ref: '#/definitions/req.GenkeyUpdateMemberGenkey'
+        type: array
+      metadata:
+        allOf:
+        - $ref: '#/definitions/req.GenkeyUpdateMetadata'
+        description: Metadata information
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.GenkeyUpdateVersionNumber'
+        description: Version information
+    required:
+    - genPubkey
+    - memberGenkeyList
+    - metadata
+    - versionNumber
+    type: object
+  req.PostGroupSyncParams:
+    properties:
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.GroupSyncVersionNumber'
+        description: Client current version number
+    required:
+    - versionNumber
+    type: object
+  req.PostGroupUpgradeParams:
+    properties:
+      groupList:
+        items:
+          $ref: '#/definitions/req.GroupUpgradeItem'
+        type: array
+    required:
+    - groupList
+    type: object
+  req.PostMemberInviteNoReviewParams:
+    properties:
+      eventList:
+        description: Event list
+        items:
+          type: string
+        type: array
+      genPubkey:
+        description: Inviter public key
+        type: string
+      inviteeGenkeyList:
+        description: Encrypted key list of the invited members
+        items:
+          $ref: '#/definitions/req.MemberGenkey'
+        type: array
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.MemberOperationVersionNumber'
+        description: Version information
+    required:
+    - eventList
+    - genPubkey
+    - inviteeGenkeyList
+    - versionNumber
+    type: object
+  req.PostMemberJoinGenkeyParams:
+    properties:
+      eventList:
+        description: Event list
+        items:
+          type: string
+        type: array
+      genPubkey:
+        type: string
+      memberGenkey:
+        allOf:
+        - $ref: '#/definitions/req.MemberGenkey'
+        description: genkey information
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.MemberOperationVersionNumber'
+        description: Version information
+    required:
+    - eventList
+    - genPubkey
+    - memberGenkey
+    - versionNumber
+    type: object
+  req.PostMemberJoinParams:
+    properties:
+      createdAt:
+        description: Creation time (seconds, join by QR code)
+        type: integer
+      sharedPubkey:
+        description: Sharer public key (join by QR code)
+        type: string
+      sig:
+        description: Sharer signature (join by QR code)
+        type: string
+      version:
+        description: Client version number
+        type: string
+    type: object
+  req.PostMemberOperationParams:
+    properties:
+      eventList:
+        description: Event list
+        items:
+          type: string
+        type: array
+      genPubkey:
+        description: Generated public key
+        type: string
+      memberGenkeyList:
+        description: Member generated key list
+        items:
+          $ref: '#/definitions/req.EncryptedKey'
+        type: array
+      metadata:
+        allOf:
+        - $ref: '#/definitions/req.MemberOperationMetadata'
+        description: Group metadata (two-dimensional array format)
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.MemberOperationVersionNumber'
+        description: Version information
+    required:
+    - eventList
+    - genPubkey
+    - memberGenkeyList
+    - metadata
+    - versionNumber
+    type: object
+  req.PostMemberQuitParams:
+    properties:
+      eventList:
+        description: Event list
+        items:
+          type: string
+        type: array
+      genPubkey:
+        description: Generated public key (admin leaving the group)
+        type: string
+      memberGenkeyList:
+        items:
+          $ref: '#/definitions/req.MemberGenkey'
+        type: array
+      metadata:
+        allOf:
+        - $ref: '#/definitions/req.MemberQuitMetadata'
+        description: Required when an admin leaves the group
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.MemberQuitVersionNumber'
+        description: Version information
+    required:
+    - eventList
+    - versionNumber
+    type: object
+  req.PostOwnerTransferHandleParams:
+    properties:
+      action:
+        description: 'Action type: accepted - accept, rejected - reject, cancel -
+          cancel'
+        enum:
+        - accept
+        - reject
+        - cancel
+        example: accept
+        type: string
+      eventList:
+        description: Event list (optional)
+        items:
+          type: string
+        type: array
+      genPubkey:
+        description: Generated public key (required when accepted)
+        example: d618a87017da38116302134625721a72d5a6befa90d5cfde0eacf8493a698e08
+        type: string
+      memberGenkeyList:
+        description: Member generated key list (required when accepted)
+        items:
+          $ref: '#/definitions/req.EncryptedKey'
+        type: array
+      metadata:
+        allOf:
+        - $ref: '#/definitions/req.OwnerTransferMetadata'
+        description: Group metadata (required when accepted)
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.OwnerTransferVersionNumber'
+        description: Version information
+    required:
+    - action
+    - versionNumber
+    type: object
+  req.PostOwnerTransferRequestParams:
+    properties:
+      createdAt:
+        description: Creation time (millisecond timestamp)
+        example: 1234567890123
+        type: integer
+      ownerSig:
+        description: Group owner signature
+        example: sig
+        type: string
+      targetPubkey:
+        description: Transferee public key
+        example: 2e4da7da7773c99ddd7b55530c2b633fabb1d4c8358cf91f567df00a4fc992d7
+        type: string
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.OwnerTransferVersionNumber'
+        description: Version information
+    required:
+    - createdAt
+    - ownerSig
+    - targetPubkey
+    - versionNumber
+    type: object
+  req.PostUpdateMetadataParams:
+    properties:
+      burnAfterRead:
+        allOf:
+        - $ref: '#/definitions/req.BurnAfterRead'
+        description: Burn-after-reading configuration (optional)
+      encryptedGenkeyWithClientKey:
+        description: genKey encrypted with the group owner / admin private key and
+          the client public key (required when review is disabled)
+        type: string
+      eventList:
+        description: Event list
+        items:
+          type: string
+        type: array
+      metadataEncryptPubkey:
+        description: Current generation public key of the group (public key of the
+          genKey used to encrypt the encrypted metadata fields)
+        example: d69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c
+        minLength: 2
+        type: string
+      name:
+        description: Encrypted group name (optional)
+        example: New Group Name
+        type: string
+      notice:
+        description: Encrypted group notice (optional)
+        example: jsonString
+        type: string
+      picture:
+        description: Encrypted group picture URL (optional)
+        example: https://example.com/new-avatar.png
+        type: string
+      requireReview:
+        description: Review switch (optional, the old value is kept when omitted)
+        type: boolean
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.UpdateMetadataVersionNumber'
+        description: Version information
+    required:
+    - eventList
+    - metadataEncryptPubkey
+    - versionNumber
+    type: object
+  req.PostUpdateNicknameParams:
+    properties:
+      alias:
+        description: New nickname
+        type: string
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/req.UpdateNicknameVersionNumber'
+        description: Version information (required, the server does not validate the
+          value)
+    required:
+    - versionNumber
+    type: object
+  req.RemoveGroupNoticesParams:
+    properties:
+      noticeIds:
+        items:
+          type: string
+        type: array
+    type: object
+  req.UpdateMetadataVersionNumber:
+    properties:
+      genkeyVer:
+        description: Generated key version (0 is a valid initial value, so required
+          cannot be used)
+        example: 1
+        type: integer
+      memberVer:
+        description: Member version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+      metadataVer:
+        description: Metadata version number, used to determine whether the app has
+          the latest metadata (0 is a valid initial value, so required cannot be used)
+        example: 1
+        type: integer
+    type: object
+  req.UpdateNicknameVersionNumber:
+    properties:
+      genkeyVer:
+        description: Generated key version (0 is a valid initial value, so required
+          cannot be used)
+        example: 1
+        type: integer
+      memberVer:
+        description: Member version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+      metadataVer:
+        description: Metadata version (0 is a valid initial value, so required cannot
+          be used)
+        example: 1
+        type: integer
+    type: object
+  res.BurnAfterReadResponse:
+    properties:
+      ttl:
+        description: Time to live (seconds)
+        example: 3600
+        type: integer
+      type:
+        description: Type
+        example: 0
+        type: integer
+    type: object
+  res.GenkeyItem:
+    properties:
+      encryptPubkey:
+        description: Encryption public key
+        example: xxx
+        type: string
+      encryptedKey:
+        description: Encryption key
+        example: genkeya1
+        type: string
+      genkeyVer:
+        description: Generated key version
+        example: 121
+        type: integer
+      groupId:
+        description: Group ID
+        example: groupA
+        type: string
+    type: object
+  res.GenkeyListResponse:
+    properties:
+      genkeyList:
+        description: Returned in descending order of update time; full pagination
+          of the differences between versions
+        items:
+          $ref: '#/definitions/res.GenkeyItem'
+        type: array
+      index:
+        description: Index for the next request (absent when the end has been reached)
+        type: string
+    type: object
+  res.GenkeyResponse:
+    properties:
+      encryptPubkey:
+        description: EncryptPubkey is the group owner's pubkey when the group is created
+        example: 3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0
+        type: string
+      encryptedKey:
+        description: Encrypted key
+        example: slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA=
+        type: string
+    type: object
+  res.GetGroupNoticesResponseData:
+    properties:
+      enteredAt:
+        type: integer
+      hasUnread:
+        type: boolean
+      notices:
+        items:
+          $ref: '#/definitions/res.GroupNoticeItem'
+        type: array
+      unreadCount:
+        type: integer
+    type: object
+  res.GetJoinRequestsResponseData:
+    properties:
+      hasMore:
+        description: Whether there are more
+        example: true
+        type: boolean
+      list:
+        description: Join request list
+        items:
+          $ref: '#/definitions/res.JoinRequestItem'
+        type: array
+      page:
+        description: Current page number
+        example: 1
+        type: integer
+      pageSize:
+        description: Items per page
+        example: 20
+        type: integer
+    type: object
+  res.GroupMemberListResponse:
+    properties:
+      index:
+        description: Index for the next request (absent when the end has been reached)
+        type: string
+      memberList:
+        description: Member list
+        items:
+          $ref: '#/definitions/res.MemberGenkeyItem'
+        type: array
+    type: object
+  res.GroupMetadataResponse:
+    properties:
+      burnAfterRead:
+        allOf:
+        - $ref: '#/definitions/res.BurnAfterReadResponse'
+        description: Burn-after-reading configuration
+      createdAt:
+        description: Creation time (second timestamp)
+        example: 1766475654
+        type: integer
+      disbanded:
+        description: Whether the group is disbanded
+        example: false
+        type: boolean
+      encryptedGenkeyWithClientKey:
+        description: genKey encrypted with the client key (returned when review is
+          disabled)
+        type: string
+      encryptedMetadata:
+        description: Encrypted metadata
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+      metadataEncryptPubkey:
+        description: Metadata encryption public key
+        example: d69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c
+        type: string
+      requireReview:
+        description: Whether review is required
+        example: false
+        type: boolean
+      version:
+        description: Minimum app version
+        example: 1.7.3
+        type: string
+    type: object
+  res.GroupNoticeContent:
+    properties:
+      applyId:
+        type: string
+      createdAt:
+        type: integer
+      expiredAt:
+        type: integer
+      fromOwnerPubkey:
+        type: string
+      groupId:
+        type: string
+      status:
+        type: string
+      toOwnerPubkey:
+        type: string
+    type: object
+  res.GroupNoticeItem:
+    properties:
+      content:
+        $ref: '#/definitions/res.GroupNoticeContent'
+      noticeId:
+        type: string
+      noticeType:
+        type: string
+    type: object
+  res.GroupSyncResponseData:
+    properties:
+      adminList:
+        description: Returned when the metadata version does not match
+        items:
+          type: string
+        type: array
+      genkeyList:
+        description: Returned when the genkey version does not match
+        items:
+          $ref: '#/definitions/res.GenkeyItem'
+        type: array
+      groupId:
+        description: Group ID
+        type: string
+      memberList:
+        description: Returned when the member version does not match
+        items:
+          $ref: '#/definitions/res.MemberGenkeyItem'
+        type: array
+      metadata:
+        allOf:
+        - $ref: '#/definitions/res.GroupMetadataResponse'
+        description: Returned when the metadata version does not match
+      owner:
+        description: Returned when the metadata version does not match
+        type: string
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/res.VersionNumber'
+        description: Latest server version number
+    type: object
+  res.JoinRequestItem:
+    properties:
+      applicantPubkey:
+        description: Applicant pubkey
+        example: pubkey_user456
+        type: string
+      applicationAt:
+        description: Application time (millisecond timestamp)
+        example: 1705680000000
+        type: integer
+      groupId:
+        description: Group ID
+        example: 4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca
+        type: string
+      sharedPubkey:
+        description: Sharer pubkey, reserved field
+        example: pubkey_inviter789
+        type: string
+    type: object
+  res.LatestGenkeyItem:
+    properties:
+      encryptPubkey:
+        description: Encryption public key
+        example: zzz
+        type: string
+      encryptedKey:
+        description: Encryption key
+        example: genkeya3
+        type: string
+      genkeyVer:
+        description: Generated key version
+        example: 123
+        type: integer
+      groupId:
+        description: Group ID
+        example: groupA
+        type: string
+      metadataEncryptPubkey:
+        description: Encryption public key of the generation the event belongs to
+        example: bbb
+        type: string
+      metadataEncryptedKey:
+        description: Key ciphertext of the generation the event belongs to
+        example: aaa
+        type: string
+      metadataEvent:
+        allOf:
+        - $ref: '#/definitions/res.MetadataEvent'
+        description: relay 3040 event
+    type: object
+  res.LatestGenkeyListResponse:
+    properties:
+      genkeyList:
+        description: Latest genkey list
+        items:
+          $ref: '#/definitions/res.LatestGenkeyItem'
+        type: array
+      index:
+        description: Index for the next request (absent when the end has been reached)
+        type: string
+    type: object
+  res.MemberAliasItem:
+    properties:
+      alias:
+        description: Nickname
+        example: new nickname
+        type: string
+      pubkey:
+        description: Member public key
+        example: a3a1e540387ee5b90aacee83bec5eabe38a79bcee38ff1c83b1b82251afaae91
+        type: string
+      sortId:
+        description: Sort ID
+        example: 1375
+        type: integer
+    type: object
+  res.MemberGenkeyItem:
+    properties:
+      action:
+        description: Action type (join/leave/rename, etc.)
+        example: join
+        type: string
+      alias:
+        description: Alias
+        example: AAA
+        type: string
+      groupId:
+        description: Group ID
+        example: groupA
+        type: string
+      memberVer:
+        description: Member version
+        example: 121
+        type: integer
+      pubkey:
+        description: Member public key
+        example: pubkey123
+        type: string
+      role:
+        description: Role (admin/member)
+        example: admin
+        type: string
+      sortId:
+        description: Sort ID
+        example: 121
+        type: integer
+      status:
+        description: '"unhandled" means whether the group key was updated by a generation
+          change; lets admins decide whether a generation change is needed'
+        example: unhandled
+        type: string
+    type: object
+  res.MetadataEvent:
+    properties:
+      content:
+        type: string
+      created_at:
+        type: integer
+      id:
+        type: string
+      kind:
+        type: integer
+      pubkey:
+        type: string
+      sig:
+        type: string
+      tags:
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+    type: object
+  res.MetadataListResponse:
+    properties:
+      index:
+        description: Index for the next request (absent when the end has been reached)
+        type: string
+      metadataList:
+        description: Returned in descending order of update time; full pagination
+          of the differences between versions
+        items:
+          $ref: '#/definitions/res.PostCreateGroupResponseData'
+        type: array
+    type: object
+  res.PostAdminOperationResponseData:
+    properties:
+      adminList:
+        description: Admin list
+        items:
+          type: string
+        type: array
+      groupId:
+        description: Group ID
+        example: 4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca
+        type: string
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/res.VersionNumber'
+        description: Version information
+    type: object
+  res.PostCreateGroupResponseData:
+    properties:
+      adminList:
+        description: Admin list
+        items:
+          type: string
+        type: array
+      genkey:
+        allOf:
+        - $ref: '#/definitions/res.GenkeyResponse'
+        description: genkey
+      groupId:
+        description: Group ID
+        example: 4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca
+        type: string
+      memberList:
+        description: Member list
+        items:
+          $ref: '#/definitions/dto.MemberItem'
+        type: array
+      metadata:
+        allOf:
+        - $ref: '#/definitions/res.GroupMetadataResponse'
+        description: Metadata
+      owner:
+        description: Owner
+        example: 3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0
+        type: string
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/res.VersionNumber'
+        description: Version information
+    type: object
+  res.PostDisbandGroupResponseData:
+    properties:
+      disbanded:
+        description: Disband status
+        example: true
+        type: boolean
+      disbandedAt:
+        description: Disband time (second timestamp)
+        example: 1705680000
+        type: integer
+      groupId:
+        description: Group ID
+        example: 4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca
+        type: string
+      owner:
+        description: Group owner public key
+        example: 3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0
+        type: string
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/res.VersionNumber'
+        description: Version information
+    type: object
+  res.PostGenkeyUpdateResponseData:
+    properties:
+      genkey:
+        allOf:
+        - $ref: '#/definitions/res.GenkeyResponse'
+        description: Encrypted key information
+      groupId:
+        description: Group ID
+        type: string
+      metadata:
+        allOf:
+        - $ref: '#/definitions/res.GroupMetadataResponse'
+        description: Metadata information
+      owner:
+        description: Group owner public key
+        type: string
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/res.VersionNumber'
+        description: Version information
+    type: object
+  res.PostGroupUpgradeResponseData:
+    properties:
+      failedList:
+        items:
+          type: string
+        type: array
+      successList:
+        items:
+          type: string
+        type: array
+      upgradeResult:
+        type: string
+    type: object
+  res.PostMemberInviteNoReviewResponseData:
+    properties:
+      groupId:
+        description: Group ID
+        example: 4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca
+        type: string
+      memberList:
+        description: Member list (members that were actually processed successfully)
+        items:
+          $ref: '#/definitions/dto.MemberItem'
+        type: array
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/res.VersionNumber'
+        description: Version information
+    type: object
+  res.PostMemberJoinGenkeyResponseData:
+    properties:
+      adminList:
+        description: Admin list
+        items:
+          type: string
+        type: array
+      genkey:
+        allOf:
+        - $ref: '#/definitions/res.GenkeyResponse'
+        description: genkey
+      groupId:
+        description: Group ID
+        example: 4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca
+        type: string
+      memberList:
+        description: Member list
+        items:
+          $ref: '#/definitions/dto.MemberItem'
+        type: array
+      metadata:
+        allOf:
+        - $ref: '#/definitions/dto.GroupMetadata'
+        description: Metadata
+      owner:
+        description: Owner
+        example: 3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0
+        type: string
+      seed:
+        description: Seed
+        example: pm70h9j8cyymnil9veo9pmubsdxd6b08e7o6ne5aiuuk29bj1x9c7r0trgx8wh70
+        type: string
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/res.VersionNumber'
+        description: Version information
+    type: object
+  res.PostMemberJoinResponseData:
+    properties:
+      adminList:
+        items:
+          type: string
+        type: array
+      genkey:
+        $ref: '#/definitions/res.GenkeyResponse'
+      groupId:
+        type: string
+      metadata:
+        $ref: '#/definitions/res.GroupMetadataResponse'
+      owner:
+        type: string
+      state:
+        type: string
+      versionNumber:
+        $ref: '#/definitions/res.VersionNumber'
+    type: object
+  res.PostMemberOperationResponseData:
+    properties:
+      adminList:
+        description: Admin list
+        items:
+          type: string
+        type: array
+      genkey:
+        allOf:
+        - $ref: '#/definitions/res.GenkeyResponse'
+        description: genkey
+      groupId:
+        description: Group ID
+        example: 4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca
+        type: string
+      memberList:
+        description: Member list (members that were actually processed successfully)
+        items:
+          $ref: '#/definitions/dto.MemberItem'
+        type: array
+      metadata:
+        allOf:
+        - $ref: '#/definitions/res.GroupMetadataResponse'
+        description: Metadata
+      owner:
+        description: Owner
+        example: 3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0
+        type: string
+      versionNumber:
+        $ref: '#/definitions/res.VersionNumber'
+    type: object
+  res.PostMemberQuitResponseData:
+    type: object
+  res.PostOwnerTransferHandleResponseData:
+    properties:
+      adminList:
+        description: Admin list
+        items:
+          type: string
+        type: array
+      genkey:
+        allOf:
+        - $ref: '#/definitions/res.GenkeyResponse'
+        description: genkey
+      groupId:
+        description: Group ID
+        example: 4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca
+        type: string
+      metadata:
+        allOf:
+        - $ref: '#/definitions/res.GroupMetadataResponse'
+        description: Metadata
+      owner:
+        description: New group owner public key
+        example: 3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0
+        type: string
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/res.VersionNumber'
+        description: Version information
+    type: object
+  res.PostOwnerTransferRequestResponseData:
+    properties:
+      applyId:
+        description: Request ID
+        example: b1db8bc5-cbd3-43a7-8ee4-41d3fd1d24eb
+        type: string
+      expiredAt:
+        type: integer
+      groupId:
+        description: Group ID
+        example: 4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca
+        type: string
+      status:
+        description: 'Status: pending - waiting to be handled'
+        example: pending
+        type: string
+      targetPubkey:
+        description: Transferee public key
+        example: 2e4da7da7773c99ddd7b55530c2b633fabb1d4c8358cf91f567df00a4fc992d7
+        type: string
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/res.VersionNumber'
+        description: Version information
+    type: object
+  res.PostUpdateMetadataResponseData:
+    properties:
+      groupId:
+        description: Group ID
+        example: 4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca
+        type: string
+      metadata:
+        allOf:
+        - $ref: '#/definitions/res.GroupMetadataResponse'
+        description: Metadata (same format as CreateGroup)
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/res.UpdateMetadataVersionNumber'
+        description: Version information
+    type: object
+  res.PostUpdateNicknameResponseData:
+    properties:
+      alias:
+        description: New nickname
+        example: new name
+        type: string
+      groupId:
+        description: Group ID
+        example: 4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca
+        type: string
+      memberList:
+        description: Member list
+        items:
+          $ref: '#/definitions/res.MemberAliasItem'
+        type: array
+      versionNumber:
+        allOf:
+        - $ref: '#/definitions/res.VersionNumber'
+        description: Version information
+    type: object
+  res.RemoveGroupNoticesResponseData:
+    properties:
+      deletedCount:
+        type: integer
+    type: object
+  res.Result-res_GenkeyListResponse:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.GenkeyListResponse'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_GetGroupNoticesResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.GetGroupNoticesResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_GetJoinRequestsResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.GetJoinRequestsResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_GroupMemberListResponse:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.GroupMemberListResponse'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_GroupSyncResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.GroupSyncResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_LatestGenkeyListResponse:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.LatestGenkeyListResponse'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_MetadataListResponse:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.MetadataListResponse'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostAdminOperationResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostAdminOperationResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostCreateGroupResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostCreateGroupResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostDisbandGroupResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostDisbandGroupResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostGenkeyUpdateResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostGenkeyUpdateResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostGroupUpgradeResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostGroupUpgradeResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostMemberInviteNoReviewResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostMemberInviteNoReviewResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostMemberJoinGenkeyResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostMemberJoinGenkeyResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostMemberJoinResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostMemberJoinResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostMemberOperationResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostMemberOperationResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostMemberQuitResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostMemberQuitResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostOwnerTransferHandleResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostOwnerTransferHandleResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostOwnerTransferRequestResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostOwnerTransferRequestResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostUpdateMetadataResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostUpdateMetadataResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_PostUpdateNicknameResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.PostUpdateNicknameResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.Result-res_RemoveGroupNoticesResponseData:
+    properties:
+      code:
+        description: Code response code
+        type: integer
+      data:
+        allOf:
+        - $ref: '#/definitions/res.RemoveGroupNoticesResponseData'
+        description: Data response payload
+      msg:
+        description: Msg response msg
+        example: success
+        type: string
+    required:
+    - code
+    - msg
+    type: object
+  res.UpdateMetadataVersionNumber:
+    properties:
+      genkeyVer:
+        description: Generated key version
+        example: 1
+        type: integer
+      memberVer:
+        description: Member version
+        example: 1
+        type: integer
+      metadataVer:
+        description: Metadata version
+        example: 2
+        type: integer
+    type: object
+  res.VersionNumber:
+    properties:
+      genkeyVer:
+        description: Generated key version
+        example: 1
+        type: integer
+      memberVer:
+        description: Member version
+        example: 1
+        type: integer
+      metadataVer:
+        description: Metadata version
+        example: 1
+        type: integer
+    type: object
+info:
+  contact:
+    email: dev@example.com
+    name: API Support
+  description: Mosavi group service API documentation
+  license:
+    name: AGPL-3.0
+    url: https://www.gnu.org/licenses/agpl-3.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Mosavi Group Service API
+  version: "1.0"
+paths:
+  /internal/v1/groups/{group_id}/members:
+    get:
+      description: Service-to-service call, no pubkey validation required. Returns
+        the members with left_at IS NULL.
+      parameters:
+      - description: Group ID
+        in: path
+        name: group_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            properties:
+              code:
+                type: integer
+              data:
+                $ref: '#/definitions/controller.GetActiveMembersResponse'
+              msg:
+                type: string
+            type: object
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get the pubkey list of active group members (internal API)
+      tags:
+      - Internal
+  /internal/v1/groups/cron/owner-transfer-expire:
+    post:
+      description: Triggered periodically by an external scheduler; scans expired
+        pending transfer records, updates their status and sends push notifications
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            properties:
+              code:
+                type: integer
+              data:
+                $ref: '#/definitions/controller.ExpireOwnerTransfersResponseData'
+              msg:
+                type: string
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Scan and process expired group owner transfer records
+      tags:
+      - Internal Cron
+  /v1/groups/{group_id}/disband:
+    post:
+      consumes:
+      - application/json
+      description: The group owner disbands the group
+      parameters:
+      - description: Group ID
+        in: path
+        name: group_id
+        required: true
+        type: string
+      - description: Operator public key
+        in: header
+        name: Pubkey
+        required: true
+        type: string
+      - description: Disband group parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostDisbandGroupParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostDisbandGroupResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6407":
+          description: version mismatch
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+        "6601":
+          description: group not found
+          schema:
+            additionalProperties: true
+            type: object
+        "6606":
+          description: not group owner
+          schema:
+            additionalProperties: true
+            type: object
+        "6610":
+          description: group already disbanded
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Disband group
+      tags:
+      - Group
+  /v1/groups/{group_id}/genkey/update:
+    post:
+      consumes:
+      - application/json
+      description: Update the group's genkey; similar to AddMember but without adding
+        or removing members, only the genkey of all members is updated
+      parameters:
+      - description: Group ID
+        in: path
+        name: group_id
+        required: true
+        type: string
+      - description: Genkey update parameters
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostGenkeyUpdateParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostGenkeyUpdateResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6401":
+          description: missing pubkey
+          schema:
+            additionalProperties: true
+            type: object
+        "6403":
+          description: permission denied
+          schema:
+            additionalProperties: true
+            type: object
+        "6404":
+          description: group not found
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Genkey update
+      tags:
+      - GroupDataSync
+  /v1/groups/{group_id}/joinRequests:
+    get:
+      consumes:
+      - application/json
+      description: The group owner / admins view join requests
+      parameters:
+      - description: Group ID
+        in: path
+        name: group_id
+        required: true
+        type: string
+      - description: Operator public key
+        in: header
+        name: Pubkey
+        required: true
+        type: string
+      - description: Page number, starting from 1, default 1
+        in: query
+        name: page
+        type: integer
+      - description: Items per page, default 20, maximum 1000
+        in: query
+        name: pageSize
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_GetJoinRequestsResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+        "6601":
+          description: group not found
+          schema:
+            additionalProperties: true
+            type: object
+        "6604":
+          description: permission denied
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get join request list
+      tags:
+      - Group
+  /v1/groups/{group_id}/joinRequests/handle:
+    post:
+      consumes:
+      - application/json
+      description: The group owner / admins approve or reject join requests
+      parameters:
+      - description: Group ID
+        in: path
+        name: group_id
+        required: true
+        type: string
+      - description: Operator public key
+        in: header
+        name: Pubkey
+        required: true
+        type: string
+      - description: Handle join requests parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.HandleJoinRequestsParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success (an empty object is returned only for rejectList)
+          schema:
+            $ref: '#/definitions/res.Result-res_PostMemberOperationResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6407":
+          description: version mismatch
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+        "6601":
+          description: group not found
+          schema:
+            additionalProperties: true
+            type: object
+        "6604":
+          description: permission denied
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Handle join requests
+      tags:
+      - Group
+  /v1/groups/{group_id}/member/alias:
+    post:
+      consumes:
+      - application/json
+      description: Change a member's nickname in the group
+      parameters:
+      - description: Group ID
+        in: path
+        name: group_id
+        required: true
+        type: string
+      - description: Operator public key
+        in: header
+        name: Pubkey
+        required: true
+        type: string
+      - description: Change nickname parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostUpdateNicknameParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostUpdateNicknameResponseData'
+        "6601":
+          description: group not found
+          schema:
+            additionalProperties: true
+            type: object
+        "6603":
+          description: member not found
+          schema:
+            additionalProperties: true
+            type: object
+        "6610":
+          description: group already disbanded
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Change own nickname
+      tags:
+      - GroupMemberManagement
+  /v1/groups/{group_id}/member/join:
+    post:
+      consumes:
+      - application/json
+      description: People outside the group join through the group card or by scanning
+        a QR code
+      parameters:
+      - description: Group ID
+        in: path
+        name: group_id
+        required: true
+        type: string
+      - description: Join request parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostMemberJoinParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostMemberJoinResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Outsider joins group
+      tags:
+      - Group
+  /v1/groups/{group_id}/member/join/genkey:
+    post:
+      consumes:
+      - application/json
+      description: An outsider reports their own genkey after joining a group without
+        review
+      parameters:
+      - description: Group ID
+        in: path
+        name: group_id
+        required: true
+        type: string
+      - description: Report genkey parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostMemberJoinGenkeyParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostMemberJoinGenkeyResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Outsider reports genkey
+      tags:
+      - Group
+  /v1/groups/{group_id}/owner/change:
+    post:
+      consumes:
+      - application/json
+      description: The current group owner initiates a group transfer request
+      parameters:
+      - description: Group ID
+        in: path
+        name: group_id
+        required: true
+        type: string
+      - description: Group owner public key
+        in: header
+        name: pubkey
+        required: true
+        type: string
+      - description: Group transfer request parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostOwnerTransferRequestParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostOwnerTransferRequestResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6406":
+          description: invalid path param
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+        "6601":
+          description: group not found
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Group transfer request
+      tags:
+      - Group Owner Transfer
+  /v1/groups/{group_id}/owner/change/{apply_id}:
+    post:
+      consumes:
+      - application/json
+      description: The transferee accepts or rejects the group ownership transfer
+      parameters:
+      - description: Group ID
+        in: path
+        name: group_id
+        required: true
+        type: string
+      - description: Request ID
+        in: path
+        name: apply_id
+        required: true
+        type: string
+      - description: Transferee public key
+        in: header
+        name: pubkey
+        required: true
+        type: string
+      - description: Handle transfer request parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostOwnerTransferHandleParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostOwnerTransferHandleResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6406":
+          description: invalid path param
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+        "6601":
+          description: group not found
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Transferee handles transfer request
+      tags:
+      - Group Owner Transfer
+  /v1/groups/{group_id}/sync:
+    post:
+      consumes:
+      - application/json
+      description: Return the genkey, metadata and member difference data of a single
+        group on demand, based on the client version numbers
+      parameters:
+      - description: Group ID
+        in: path
+        name: group_id
+        required: true
+        type: string
+      - description: Client version numbers
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostGroupSyncParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_GroupSyncResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+        "6601":
+          description: group not found
+          schema:
+            additionalProperties: true
+            type: object
+        "6604":
+          description: permission denied
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Sync single-group data when versions do not match
+      tags:
+      - GroupDataSync
+  /v1/groups/{groupId}/admin/add:
+    post:
+      consumes:
+      - application/json
+      description: Add admins to a group
+      parameters:
+      - description: Group ID
+        in: path
+        name: groupId
+        required: true
+        type: string
+      - description: Add admins parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostAdminOperationParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostAdminOperationResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Add group admins
+      tags:
+      - GroupMemberManagement
+  /v1/groups/{groupId}/admin/remove:
+    post:
+      consumes:
+      - application/json
+      description: Remove admins from a group
+      parameters:
+      - description: Group ID
+        in: path
+        name: groupId
+        required: true
+        type: string
+      - description: Remove admins parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostAdminOperationParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostAdminOperationResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Remove group admins
+      tags:
+      - GroupMemberManagement
+  /v1/groups/{groupId}/member/add:
+    post:
+      consumes:
+      - application/json
+      description: Add new members to a group
+      parameters:
+      - description: Group ID
+        in: path
+        name: groupId
+        required: true
+        type: string
+      - description: Add members parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostMemberOperationParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostMemberOperationResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Add group members
+      tags:
+      - GroupMemberManagement
+  /v1/groups/{groupId}/member/invite:
+    post:
+      consumes:
+      - application/json
+      description: A regular member invites others to the group (no review required)
+      parameters:
+      - description: Group ID
+        in: path
+        name: groupId
+        required: true
+        type: string
+      - description: Operator public key
+        in: header
+        name: pubkey
+        required: true
+        type: string
+      - description: Invite members parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostMemberInviteNoReviewParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostMemberInviteNoReviewResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Invite members without review
+      tags:
+      - GroupMemberManagement
+  /v1/groups/{groupId}/member/quit:
+    post:
+      consumes:
+      - application/json
+      description: A member leaves the group voluntarily (regular member / admin)
+      parameters:
+      - description: Group ID
+        in: path
+        name: groupId
+        required: true
+        type: string
+      - description: Operator public key
+        in: header
+        name: pubkey
+        required: true
+        type: string
+      - description: Leave group parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostMemberQuitParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostMemberQuitResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Member leaves group
+      tags:
+      - GroupMemberManagement
+  /v1/groups/{groupId}/member/remove:
+    post:
+      consumes:
+      - application/json
+      description: Remove the specified members from the group
+      parameters:
+      - description: Group ID
+        in: path
+        name: groupId
+        required: true
+        type: string
+      - description: Remove members parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostMemberOperationParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostMemberOperationResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Remove group members
+      tags:
+      - GroupMemberManagement
+  /v1/groups/{groupId}/metadata/update:
+    post:
+      consumes:
+      - application/json
+      description: Update the group's metadata
+      parameters:
+      - description: Group ID
+        in: path
+        name: groupId
+        required: true
+        type: string
+      - description: Operator public key
+        in: header
+        name: pubkey
+        required: true
+        type: string
+      - description: Update metadata parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostUpdateMetadataParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostUpdateMetadataResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+        "6601":
+          description: group not found
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Update group metadata
+      tags:
+      - Group
+  /v1/groups/create:
+    post:
+      consumes:
+      - application/json
+      description: Create a new group
+      parameters:
+      - description: Create group parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostCreateGroupParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostCreateGroupResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Create group
+      tags:
+      - Group
+  /v1/groups/decryption/error/report:
+    post:
+      consumes:
+      - application/json
+      description: When the client fails to decrypt metadata or a genkey, it reports
+        the error information for analysis and resolution
+      parameters:
+      - description: Decryption error report parameters
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostDecryptionErrorReportParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            properties:
+              code:
+                type: integer
+              data:
+                type: object
+              msg:
+                type: string
+            type: object
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Decryption error report
+      tags:
+      - GroupDataSync
+  /v1/groups/genkey/list:
+    post:
+      consumes:
+      - application/json
+      description: Get the user's group key list page by page, with differential update
+        and cache support
+      parameters:
+      - description: Request ID
+        example: '"xxx-aaa-yyy"'
+        in: query
+        name: requestId
+        required: true
+        type: string
+      - description: Pagination index (used for subsequent pages)
+        example: '""'
+        in: query
+        name: index
+        type: string
+      - description: Group list (required on the first request, may be empty when
+          paging)
+        in: body
+        name: data
+        schema:
+          $ref: '#/definitions/req.GenkeyListBodyParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_GenkeyListResponse'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get group key list
+      tags:
+      - GroupDataSync
+  /v1/groups/latestGenkey/list:
+    get:
+      consumes:
+      - application/json
+      description: Get all groups the user belongs to from the pubkey in the header,
+        and return the encrypted_key data of the highest generation (ver) from group_gen_keys
+      parameters:
+      - description: Request ID
+        example: '"xxx-aaa-yyy"'
+        in: query
+        name: requestId
+        required: true
+        type: string
+      - description: Pagination index (used for subsequent pages)
+        example: '""'
+        in: query
+        name: index
+        type: string
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_LatestGenkeyListResponse'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get the latest GenKey of the user's non-upgraded groups
+      tags:
+      - GroupDataSync
+  /v1/groups/member/list:
+    post:
+      consumes:
+      - application/json
+      description: Get the user's group member list page by page, with differential
+        update and cache support
+      parameters:
+      - description: Request ID
+        example: '"xxx-aaa-yyy"'
+        in: query
+        name: requestId
+        required: true
+        type: string
+      - description: Pagination index (used for subsequent pages)
+        example: '""'
+        in: query
+        name: index
+        type: string
+      - description: Group list (required on the first request, may be empty when
+          paging)
+        in: body
+        name: data
+        schema:
+          $ref: '#/definitions/req.GroupMemberListBodyParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_GroupMemberListResponse'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get group member list
+      tags:
+      - GroupDataSync
+  /v1/groups/metadata/list:
+    post:
+      consumes:
+      - application/json
+      description: Get the user's group metadata list page by page, with differential
+        update and cache support
+      parameters:
+      - description: Request ID
+        example: '"xxx-aaa-yyy"'
+        in: query
+        name: requestId
+        required: true
+        type: string
+      - description: Pagination index (used for subsequent pages)
+        example: '""'
+        in: query
+        name: index
+        type: string
+      - description: Group list (required on the first request, may be empty when
+          paging)
+        in: body
+        name: data
+        schema:
+          $ref: '#/definitions/req.MetadataListBodyParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_MetadataListResponse'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get group metadata list
+      tags:
+      - GroupDataSync
+  /v1/groups/notices:
+    get:
+      description: Get the current user's group notice snapshot and advance the read
+        watermark
+      parameters:
+      - description: User public key
+        in: header
+        name: pubkey
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_GetGroupNoticesResponseData'
+        "6404":
+          description: pubkey is required
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get group notice list
+      tags:
+      - Group Notice
+  /v1/groups/removeNotices:
+    post:
+      consumes:
+      - application/json
+      description: The request body is required. When noticeIds is non-empty the specified
+        group notices are deleted; when noticeIds is an empty array all read group
+        notices of the current user are cleared
+      parameters:
+      - description: User public key
+        in: header
+        name: pubkey
+        required: true
+        type: string
+      - description: 'Delete group notices parameters: delete one {\'
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.RemoveGroupNoticesParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_RemoveGroupNoticesResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6404":
+          description: pubkey is required
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Delete group notices
+      tags:
+      - Group Notice
+  /v1/groups/upgrade:
+    post:
+      consumes:
+      - application/json
+      description: Upload group metadata in batch and fill in the seed
+      parameters:
+      - description: Group upgrade parameters
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/req.PostGroupUpgradeParams'
+      produces:
+      - application/json
+      responses:
+        "0":
+          description: success
+          schema:
+            $ref: '#/definitions/res.Result-res_PostGroupUpgradeResponseData'
+        "6400":
+          description: invalid request parameters
+          schema:
+            additionalProperties: true
+            type: object
+        "6501":
+          description: internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Group upgrade
+      tags:
+      - Group
+schemes:
+- http
+- https
+swagger: "2.0"

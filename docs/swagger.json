@@ -1,0 +1,4721 @@
+{
+    "schemes": [
+        "http",
+        "https"
+    ],
+    "swagger": "2.0",
+    "info": {
+        "description": "Mosavi group service API documentation",
+        "title": "Mosavi Group Service API",
+        "termsOfService": "http://swagger.io/terms/",
+        "contact": {
+            "name": "API Support",
+            "email": "dev@example.com"
+        },
+        "license": {
+            "name": "AGPL-3.0",
+            "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        },
+        "version": "1.0"
+    },
+    "basePath": "/",
+    "paths": {
+        "/internal/v1/groups/cron/owner-transfer-expire": {
+            "post": {
+                "description": "Triggered periodically by an external scheduler; scans expired pending transfer records, updates their status and sends push notifications",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Internal Cron"
+                ],
+                "summary": "Scan and process expired group owner transfer records",
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "code": {
+                                    "type": "integer"
+                                },
+                                "data": {
+                                    "$ref": "#/definitions/controller.ExpireOwnerTransfersResponseData"
+                                },
+                                "msg": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/internal/v1/groups/{group_id}/members": {
+            "get": {
+                "description": "Service-to-service call, no pubkey validation required. Returns the members with left_at IS NULL.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Internal"
+                ],
+                "summary": "Get the pubkey list of active group members (internal API)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "group_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "code": {
+                                    "type": "integer"
+                                },
+                                "data": {
+                                    "$ref": "#/definitions/controller.GetActiveMembersResponse"
+                                },
+                                "msg": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/create": {
+            "post": {
+                "description": "Create a new group",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Group"
+                ],
+                "summary": "Create group",
+                "parameters": [
+                    {
+                        "description": "Create group parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostCreateGroupParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostCreateGroupResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/decryption/error/report": {
+            "post": {
+                "description": "When the client fails to decrypt metadata or a genkey, it reports the error information for analysis and resolution",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupDataSync"
+                ],
+                "summary": "Decryption error report",
+                "parameters": [
+                    {
+                        "description": "Decryption error report parameters",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostDecryptionErrorReportParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "code": {
+                                    "type": "integer"
+                                },
+                                "data": {
+                                    "type": "object"
+                                },
+                                "msg": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/genkey/list": {
+            "post": {
+                "description": "Get the user's group key list page by page, with differential update and cache support",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupDataSync"
+                ],
+                "summary": "Get group key list",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "example": "\"xxx-aaa-yyy\"",
+                        "description": "Request ID",
+                        "name": "requestId",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "example": "\"\"",
+                        "description": "Pagination index (used for subsequent pages)",
+                        "name": "index",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Group list (required on the first request, may be empty when paging)",
+                        "name": "data",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/req.GenkeyListBodyParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_GenkeyListResponse"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/latestGenkey/list": {
+            "get": {
+                "description": "Get all groups the user belongs to from the pubkey in the header, and return the encrypted_key data of the highest generation (ver) from group_gen_keys",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupDataSync"
+                ],
+                "summary": "Get the latest GenKey of the user's non-upgraded groups",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "example": "\"xxx-aaa-yyy\"",
+                        "description": "Request ID",
+                        "name": "requestId",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "example": "\"\"",
+                        "description": "Pagination index (used for subsequent pages)",
+                        "name": "index",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_LatestGenkeyListResponse"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/member/list": {
+            "post": {
+                "description": "Get the user's group member list page by page, with differential update and cache support",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupDataSync"
+                ],
+                "summary": "Get group member list",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "example": "\"xxx-aaa-yyy\"",
+                        "description": "Request ID",
+                        "name": "requestId",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "example": "\"\"",
+                        "description": "Pagination index (used for subsequent pages)",
+                        "name": "index",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Group list (required on the first request, may be empty when paging)",
+                        "name": "data",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/req.GroupMemberListBodyParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_GroupMemberListResponse"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/metadata/list": {
+            "post": {
+                "description": "Get the user's group metadata list page by page, with differential update and cache support",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupDataSync"
+                ],
+                "summary": "Get group metadata list",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "example": "\"xxx-aaa-yyy\"",
+                        "description": "Request ID",
+                        "name": "requestId",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "example": "\"\"",
+                        "description": "Pagination index (used for subsequent pages)",
+                        "name": "index",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Group list (required on the first request, may be empty when paging)",
+                        "name": "data",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/req.MetadataListBodyParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_MetadataListResponse"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/notices": {
+            "get": {
+                "description": "Get the current user's group notice snapshot and advance the read watermark",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Group Notice"
+                ],
+                "summary": "Get group notice list",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User public key",
+                        "name": "pubkey",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_GetGroupNoticesResponseData"
+                        }
+                    },
+                    "6404": {
+                        "description": "pubkey is required",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/removeNotices": {
+            "post": {
+                "description": "The request body is required. When noticeIds is non-empty the specified group notices are deleted; when noticeIds is an empty array all read group notices of the current user are cleared",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Group Notice"
+                ],
+                "summary": "Delete group notices",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User public key",
+                        "name": "pubkey",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Delete group notices parameters: delete one {\\",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.RemoveGroupNoticesParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_RemoveGroupNoticesResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6404": {
+                        "description": "pubkey is required",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/upgrade": {
+            "post": {
+                "description": "Upload group metadata in batch and fill in the seed",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Group"
+                ],
+                "summary": "Group upgrade",
+                "parameters": [
+                    {
+                        "description": "Group upgrade parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostGroupUpgradeParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostGroupUpgradeResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{groupId}/admin/add": {
+            "post": {
+                "description": "Add admins to a group",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupMemberManagement"
+                ],
+                "summary": "Add group admins",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "groupId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Add admins parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostAdminOperationParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostAdminOperationResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{groupId}/admin/remove": {
+            "post": {
+                "description": "Remove admins from a group",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupMemberManagement"
+                ],
+                "summary": "Remove group admins",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "groupId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Remove admins parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostAdminOperationParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostAdminOperationResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{groupId}/member/add": {
+            "post": {
+                "description": "Add new members to a group",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupMemberManagement"
+                ],
+                "summary": "Add group members",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "groupId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Add members parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostMemberOperationParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostMemberOperationResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{groupId}/member/invite": {
+            "post": {
+                "description": "A regular member invites others to the group (no review required)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupMemberManagement"
+                ],
+                "summary": "Invite members without review",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "groupId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Operator public key",
+                        "name": "pubkey",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Invite members parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostMemberInviteNoReviewParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostMemberInviteNoReviewResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{groupId}/member/quit": {
+            "post": {
+                "description": "A member leaves the group voluntarily (regular member / admin)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupMemberManagement"
+                ],
+                "summary": "Member leaves group",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "groupId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Operator public key",
+                        "name": "pubkey",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Leave group parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostMemberQuitParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostMemberQuitResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{groupId}/member/remove": {
+            "post": {
+                "description": "Remove the specified members from the group",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupMemberManagement"
+                ],
+                "summary": "Remove group members",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "groupId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Remove members parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostMemberOperationParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostMemberOperationResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{groupId}/metadata/update": {
+            "post": {
+                "description": "Update the group's metadata",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Group"
+                ],
+                "summary": "Update group metadata",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "groupId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Operator public key",
+                        "name": "pubkey",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Update metadata parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostUpdateMetadataParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostUpdateMetadataResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6601": {
+                        "description": "group not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{group_id}/disband": {
+            "post": {
+                "description": "The group owner disbands the group",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Group"
+                ],
+                "summary": "Disband group",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "group_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Operator public key",
+                        "name": "Pubkey",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Disband group parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostDisbandGroupParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostDisbandGroupResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6407": {
+                        "description": "version mismatch",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6601": {
+                        "description": "group not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6606": {
+                        "description": "not group owner",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6610": {
+                        "description": "group already disbanded",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{group_id}/genkey/update": {
+            "post": {
+                "description": "Update the group's genkey; similar to AddMember but without adding or removing members, only the genkey of all members is updated",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupDataSync"
+                ],
+                "summary": "Genkey update",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "group_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Genkey update parameters",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostGenkeyUpdateParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostGenkeyUpdateResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6401": {
+                        "description": "missing pubkey",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6403": {
+                        "description": "permission denied",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6404": {
+                        "description": "group not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{group_id}/joinRequests": {
+            "get": {
+                "description": "The group owner / admins view join requests",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Group"
+                ],
+                "summary": "Get join request list",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "group_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Operator public key",
+                        "name": "Pubkey",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page number, starting from 1, default 1",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Items per page, default 20, maximum 1000",
+                        "name": "pageSize",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_GetJoinRequestsResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6601": {
+                        "description": "group not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6604": {
+                        "description": "permission denied",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{group_id}/joinRequests/handle": {
+            "post": {
+                "description": "The group owner / admins approve or reject join requests",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Group"
+                ],
+                "summary": "Handle join requests",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "group_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Operator public key",
+                        "name": "Pubkey",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Handle join requests parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.HandleJoinRequestsParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success (an empty object is returned only for rejectList)",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostMemberOperationResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6407": {
+                        "description": "version mismatch",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6601": {
+                        "description": "group not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6604": {
+                        "description": "permission denied",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{group_id}/member/alias": {
+            "post": {
+                "description": "Change a member's nickname in the group",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupMemberManagement"
+                ],
+                "summary": "Change own nickname",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "group_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Operator public key",
+                        "name": "Pubkey",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Change nickname parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostUpdateNicknameParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostUpdateNicknameResponseData"
+                        }
+                    },
+                    "6601": {
+                        "description": "group not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6603": {
+                        "description": "member not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6610": {
+                        "description": "group already disbanded",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{group_id}/member/join": {
+            "post": {
+                "description": "People outside the group join through the group card or by scanning a QR code",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Group"
+                ],
+                "summary": "Outsider joins group",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "group_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Join request parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostMemberJoinParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostMemberJoinResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{group_id}/member/join/genkey": {
+            "post": {
+                "description": "An outsider reports their own genkey after joining a group without review",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Group"
+                ],
+                "summary": "Outsider reports genkey",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "group_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Report genkey parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostMemberJoinGenkeyParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostMemberJoinGenkeyResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{group_id}/owner/change": {
+            "post": {
+                "description": "The current group owner initiates a group transfer request",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Group Owner Transfer"
+                ],
+                "summary": "Group transfer request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "group_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Group owner public key",
+                        "name": "pubkey",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Group transfer request parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostOwnerTransferRequestParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostOwnerTransferRequestResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6406": {
+                        "description": "invalid path param",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6601": {
+                        "description": "group not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{group_id}/owner/change/{apply_id}": {
+            "post": {
+                "description": "The transferee accepts or rejects the group ownership transfer",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Group Owner Transfer"
+                ],
+                "summary": "Transferee handles transfer request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "group_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Request ID",
+                        "name": "apply_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Transferee public key",
+                        "name": "pubkey",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Handle transfer request parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostOwnerTransferHandleParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_PostOwnerTransferHandleResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6406": {
+                        "description": "invalid path param",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6601": {
+                        "description": "group not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/groups/{group_id}/sync": {
+            "post": {
+                "description": "Return the genkey, metadata and member difference data of a single group on demand, based on the client version numbers",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "GroupDataSync"
+                ],
+                "summary": "Sync single-group data when versions do not match",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Group ID",
+                        "name": "group_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Client version numbers",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/req.PostGroupSyncParams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "0": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/res.Result-res_GroupSyncResponseData"
+                        }
+                    },
+                    "6400": {
+                        "description": "invalid request parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6501": {
+                        "description": "internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6601": {
+                        "description": "group not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "6604": {
+                        "description": "permission denied",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "controller.ExpireOwnerTransfersResponseData": {
+            "type": "object",
+            "properties": {
+                "expiredCount": {
+                    "description": "number of expired records processed in this run",
+                    "type": "integer",
+                    "example": 3
+                }
+            }
+        },
+        "controller.GetActiveMembersResponse": {
+            "type": "object",
+            "properties": {
+                "groupMembers": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "dto.BurnAfterReadDTO": {
+            "type": "object",
+            "properties": {
+                "ttl": {
+                    "description": "time to live (seconds)",
+                    "type": "integer"
+                },
+                "type": {
+                    "description": "type",
+                    "type": "integer"
+                }
+            }
+        },
+        "dto.GroupMetadata": {
+            "type": "object",
+            "properties": {
+                "burnAfterRead": {
+                    "description": "burn-after-reading configuration",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/dto.BurnAfterReadDTO"
+                        }
+                    ]
+                },
+                "createdAt": {
+                    "description": "creation timestamp (milliseconds)",
+                    "type": "integer"
+                },
+                "disbanded": {
+                    "description": "whether the group is disbanded",
+                    "type": "boolean"
+                },
+                "encryptedGenkeyWithClientKey": {
+                    "description": "genKey encrypted with the client key",
+                    "type": "string"
+                },
+                "encryptedMetadata": {
+                    "description": "encrypted metadata",
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "metadataEncryptPubkey": {
+                    "description": "metadata encryption public key",
+                    "type": "string"
+                },
+                "requireReview": {
+                    "description": "whether review is required",
+                    "type": "boolean"
+                },
+                "version": {
+                    "description": "app version",
+                    "type": "string"
+                }
+            }
+        },
+        "dto.MemberItem": {
+            "type": "object",
+            "properties": {
+                "pubkey": {
+                    "description": "member public key",
+                    "type": "string",
+                    "example": "14d0b912a897cf015b02fe6c3c3d76355e7bf0299e2f98478fd806ec24b98b6f"
+                },
+                "sortId": {
+                    "description": "Member ID (used for sorting)",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "req.AdminOperationVersionNumber": {
+            "type": "object",
+            "properties": {
+                "genkeyVer": {
+                    "description": "Generated key version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "memberVer": {
+                    "description": "Member version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "metadataVer": {
+                    "description": "Metadata version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "req.BurnAfterRead": {
+            "type": "object",
+            "properties": {
+                "ttl": {
+                    "description": "Time to live (seconds)",
+                    "type": "integer",
+                    "example": 3600
+                },
+                "type": {
+                    "description": "Type: 0=disabled, 1=enabled",
+                    "type": "integer",
+                    "example": 0
+                }
+            }
+        },
+        "req.DisbandGroupVersionNumber": {
+            "type": "object",
+            "properties": {
+                "genkeyVer": {
+                    "description": "Generated key version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "memberVer": {
+                    "description": "Member version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "metadataVer": {
+                    "description": "Metadata version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "req.EncryptedKey": {
+            "type": "object",
+            "required": [
+                "encryptedKey",
+                "pubkey"
+            ],
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "example": "add"
+                },
+                "encryptedKey": {
+                    "description": "encrypted key",
+                    "type": "string",
+                    "example": "slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA="
+                },
+                "pubkey": {
+                    "description": "member public key",
+                    "type": "string",
+                    "example": "14d0b912a897cf015b02fe6c3c3d76355e7bf0299e2f98478fd806ec24b98b6f"
+                }
+            }
+        },
+        "req.GenkeyListBodyParams": {
+            "type": "object",
+            "properties": {
+                "groupList": {
+                    "description": "Group list (required on the first request, may be empty when paging)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/req.GroupGenkey"
+                    }
+                }
+            }
+        },
+        "req.GenkeyUpdateMemberGenkey": {
+            "type": "object",
+            "required": [
+                "encryptedKey",
+                "pubkey"
+            ],
+            "properties": {
+                "encryptedKey": {
+                    "description": "Encryption key",
+                    "type": "string",
+                    "example": "slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6..."
+                },
+                "pubkey": {
+                    "description": "Member public key",
+                    "type": "string",
+                    "example": "14d0b912a897cf015b02fe6c3c3d76355e7bf0299e2f98478fd806ec24b98b6f"
+                }
+            }
+        },
+        "req.GenkeyUpdateMetadata": {
+            "type": "object",
+            "required": [
+                "encryptedMetadata",
+                "metadataEncryptPubkey"
+            ],
+            "properties": {
+                "burnAfterRead": {
+                    "description": "Burn-after-reading configuration",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.BurnAfterRead"
+                        }
+                    ]
+                },
+                "encryptedGenkeyWithClientKey": {
+                    "description": "Generated key encrypted with the client key",
+                    "type": "string",
+                    "example": ""
+                },
+                "encryptedMetadata": {
+                    "description": "Encrypted metadata (two-dimensional array)",
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "metadataEncryptPubkey": {
+                    "description": "Metadata encryption public key",
+                    "type": "string"
+                }
+            }
+        },
+        "req.GenkeyUpdateVersionNumber": {
+            "type": "object",
+            "properties": {
+                "genkeyVer": {
+                    "description": "Generated key version number",
+                    "type": "integer",
+                    "example": 3
+                },
+                "memberVer": {
+                    "description": "Member version number",
+                    "type": "integer",
+                    "example": 3
+                },
+                "metadataVer": {
+                    "description": "Metadata version number",
+                    "type": "integer",
+                    "example": 3
+                }
+            }
+        },
+        "req.GroupGenkey": {
+            "type": "object",
+            "required": [
+                "groupId"
+            ],
+            "properties": {
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "group123"
+                },
+                "versionNumber": {
+                    "$ref": "#/definitions/req.AdminOperationVersionNumber"
+                }
+            }
+        },
+        "req.GroupMemberListBodyParams": {
+            "type": "object",
+            "properties": {
+                "groupList": {
+                    "description": "Group list (required on the first request, may be empty when paging)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/req.GroupMemberVersion"
+                    }
+                }
+            }
+        },
+        "req.GroupMemberVersion": {
+            "type": "object",
+            "required": [
+                "groupId"
+            ],
+            "properties": {
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "group123"
+                },
+                "versionNumber": {
+                    "$ref": "#/definitions/req.AdminOperationVersionNumber"
+                }
+            }
+        },
+        "req.GroupMetadata": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "burnAfterRead": {
+                    "description": "Burn-after-reading configuration",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.BurnAfterRead"
+                        }
+                    ]
+                },
+                "encryptedGenkeyWithClientKey": {
+                    "description": "Generated key encrypted with the client key",
+                    "type": "string",
+                    "example": ""
+                },
+                "metadataEncryptPubkey": {
+                    "description": "Public key used to encrypt the metadata",
+                    "type": "string",
+                    "example": "d69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c"
+                },
+                "name": {
+                    "description": "Group name",
+                    "type": "string",
+                    "example": "Biggest group ever ☺️🙃😘🥰😍😌"
+                },
+                "notice": {
+                    "description": "notice",
+                    "type": "string",
+                    "example": ""
+                },
+                "picture": {
+                    "description": "Group picture URL",
+                    "type": "string",
+                    "example": "https://example.com/api/v1/download/3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0/da6fd9ac4a00ab7531c4088e67637b1393b3a83c70a20748cb255ee33b76f6b1/fca483a8f7c3eb0e6345f14e516782a1668615da3ab491ab4db46e6382fe8423.PNG"
+                },
+                "requireReview": {
+                    "description": "Whether review is required",
+                    "type": "boolean",
+                    "example": false
+                }
+            }
+        },
+        "req.GroupMetadataVersion": {
+            "type": "object",
+            "required": [
+                "groupId"
+            ],
+            "properties": {
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "group123"
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.AdminOperationVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.GroupSyncVersionNumber": {
+            "type": "object",
+            "required": [
+                "genkeyVer",
+                "memberVer",
+                "metadataVer"
+            ],
+            "properties": {
+                "genkeyVer": {
+                    "description": "Group key version",
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "memberVer": {
+                    "description": "Member version, 0 is allowed (meaning full sync)",
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "metadataVer": {
+                    "description": "Metadata version",
+                    "type": "integer",
+                    "minimum": 0
+                }
+            }
+        },
+        "req.GroupUpgradeItem": {
+            "type": "object",
+            "required": [
+                "genkeyVer",
+                "groupId",
+                "metadata",
+                "seed"
+            ],
+            "properties": {
+                "genkeyVer": {
+                    "type": "integer"
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string"
+                },
+                "metadata": {
+                    "$ref": "#/definitions/req.GroupUpgradeMetadata"
+                },
+                "seed": {
+                    "description": "Group seed",
+                    "type": "string"
+                }
+            }
+        },
+        "req.GroupUpgradeMetadata": {
+            "type": "object",
+            "required": [
+                "isDisbanded",
+                "metadataEncryptPubkey",
+                "name",
+                "requireReview"
+            ],
+            "properties": {
+                "burnAfterRead": {
+                    "description": "Burn-after-reading configuration",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.BurnAfterRead"
+                        }
+                    ]
+                },
+                "createdAt": {
+                    "description": "Creation time (second timestamp)",
+                    "type": "integer"
+                },
+                "isDisbanded": {
+                    "type": "boolean"
+                },
+                "metadataEncryptPubkey": {
+                    "description": "Metadata encryption public key",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Group name (encrypted)",
+                    "type": "string"
+                },
+                "notice": {
+                    "description": "Group notice (encrypted)",
+                    "type": "string"
+                },
+                "picture": {
+                    "description": "Group picture (encrypted)",
+                    "type": "string"
+                },
+                "requireReview": {
+                    "description": "Whether review is required",
+                    "type": "boolean"
+                }
+            }
+        },
+        "req.HandleJoinRequestsMetadata": {
+            "type": "object",
+            "required": [
+                "encryptedMetadata",
+                "metadataEncryptPubkey"
+            ],
+            "properties": {
+                "burnAfterRead": {
+                    "description": "Burn-after-reading configuration",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.BurnAfterRead"
+                        }
+                    ]
+                },
+                "encryptedGenkeyWithClientKey": {
+                    "description": "Generated key encrypted with the client key (conditionally required)",
+                    "type": "string"
+                },
+                "encryptedMetadata": {
+                    "description": "Encrypted metadata",
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "metadataEncryptPubkey": {
+                    "description": "Public key used to encrypt the metadata",
+                    "type": "string"
+                }
+            }
+        },
+        "req.HandleJoinRequestsParams": {
+            "type": "object",
+            "required": [
+                "versionNumber"
+            ],
+            "properties": {
+                "eventList": {
+                    "description": "Event list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genPubkey": {
+                    "description": "Generated public key (required when approving)",
+                    "type": "string"
+                },
+                "memberGenkeyList": {
+                    "description": "Member generated key list (when approving, action=\"add\" means approving the join)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/req.MemberGenkeyItem"
+                    }
+                },
+                "metadata": {
+                    "description": "Group metadata (required when approving)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.HandleJoinRequestsMetadata"
+                        }
+                    ]
+                },
+                "rejectList": {
+                    "description": "List of rejected pubkeys",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.HandleJoinRequestsVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.HandleJoinRequestsVersionNumber": {
+            "type": "object",
+            "properties": {
+                "genkeyVer": {
+                    "description": "Generated key version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "memberVer": {
+                    "description": "Member version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "metadataVer": {
+                    "description": "Metadata version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "req.MemberGenkey": {
+            "type": "object",
+            "required": [
+                "encryptedKey",
+                "pubkey"
+            ],
+            "properties": {
+                "encryptedKey": {
+                    "description": "Encrypted group key ciphertext",
+                    "type": "string"
+                },
+                "pubkey": {
+                    "type": "string"
+                }
+            }
+        },
+        "req.MemberGenkeyItem": {
+            "type": "object",
+            "required": [
+                "encryptedKey",
+                "pubkey"
+            ],
+            "properties": {
+                "action": {
+                    "description": "\"add\" means a new member",
+                    "type": "string"
+                },
+                "encryptedKey": {
+                    "description": "Encrypted key",
+                    "type": "string"
+                },
+                "pubkey": {
+                    "description": "Member public key",
+                    "type": "string"
+                }
+            }
+        },
+        "req.MemberOperationMetadata": {
+            "type": "object",
+            "required": [
+                "encryptedMetadata",
+                "metadataEncryptPubkey"
+            ],
+            "properties": {
+                "burnAfterRead": {
+                    "description": "Burn-after-reading configuration",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.BurnAfterRead"
+                        }
+                    ]
+                },
+                "encryptedGenkeyWithClientKey": {
+                    "description": "Generated key encrypted with the client key",
+                    "type": "string"
+                },
+                "encryptedMetadata": {
+                    "description": "Encrypted metadata (two-dimensional array: [[key, value], ...])",
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "metadataEncryptPubkey": {
+                    "description": "Public key used to encrypt the metadata",
+                    "type": "string"
+                }
+            }
+        },
+        "req.MemberOperationVersionNumber": {
+            "type": "object",
+            "properties": {
+                "genkeyVer": {
+                    "description": "Generated key version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "memberVer": {
+                    "description": "Member version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "metadataVer": {
+                    "description": "Metadata version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "req.MemberQuitMetadata": {
+            "type": "object",
+            "required": [
+                "encryptedMetadata"
+            ],
+            "properties": {
+                "burnAfterRead": {
+                    "description": "Burn-after-reading configuration",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.BurnAfterRead"
+                        }
+                    ]
+                },
+                "encryptedGenkeyWithClientKey": {
+                    "type": "string"
+                },
+                "encryptedMetadata": {
+                    "description": "Encrypted metadata (two-dimensional array: [[key, value], ...])",
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "metadataEncryptPubkey": {
+                    "description": "Metadata encryption public key",
+                    "type": "string"
+                }
+            }
+        },
+        "req.MemberQuitVersionNumber": {
+            "type": "object",
+            "properties": {
+                "genkeyVer": {
+                    "description": "Generated key version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "memberVer": {
+                    "description": "Member version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "metadataVer": {
+                    "description": "Metadata version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "req.MetadataListBodyParams": {
+            "type": "object",
+            "properties": {
+                "groupList": {
+                    "description": "Group list (required on the first request, may be empty when paging)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/req.GroupMetadataVersion"
+                    }
+                }
+            }
+        },
+        "req.OwnerTransferMetadata": {
+            "type": "object",
+            "required": [
+                "encryptedMetadata",
+                "metadataEncryptPubkey"
+            ],
+            "properties": {
+                "burnAfterRead": {
+                    "description": "Burn-after-reading configuration",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.BurnAfterRead"
+                        }
+                    ]
+                },
+                "encryptedGenkeyWithClientKey": {
+                    "description": "Generated key encrypted with the client key",
+                    "type": "string",
+                    "example": "305597b7d24f88f66f2671f3f6f691470bbb69bb6b5d36c7817020fbda0b7ed7"
+                },
+                "encryptedMetadata": {
+                    "description": "Encrypted metadata (two-dimensional array: [[key, value], ...])",
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "metadataEncryptPubkey": {
+                    "description": "Public key used to encrypt the metadata",
+                    "type": "string",
+                    "example": "1be9ca2182e6e377a8b57854eed6846784a1866f2a6172c4ca0933ddeaff56d5"
+                }
+            }
+        },
+        "req.OwnerTransferVersionNumber": {
+            "type": "object",
+            "properties": {
+                "genkeyVer": {
+                    "description": "Generated key version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "memberVer": {
+                    "description": "Member version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "metadataVer": {
+                    "description": "Metadata version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "req.PostAdminOperationParams": {
+            "type": "object",
+            "required": [
+                "adminList",
+                "eventList",
+                "versionNumber"
+            ],
+            "properties": {
+                "adminList": {
+                    "description": "Admin list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "eventList": {
+                    "description": "Event list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.AdminOperationVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.PostCreateGroupParams": {
+            "type": "object",
+            "required": [
+                "eventList",
+                "genPubkey",
+                "memberGenkeyList",
+                "metadata",
+                "seed"
+            ],
+            "properties": {
+                "eventList": {
+                    "description": "Event list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genPubkey": {
+                    "description": "Generated public key",
+                    "type": "string",
+                    "example": "d69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c"
+                },
+                "memberGenkeyList": {
+                    "description": "Member generated key list",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/req.EncryptedKey"
+                    }
+                },
+                "metadata": {
+                    "description": "Group metadata",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.GroupMetadata"
+                        }
+                    ]
+                },
+                "seed": {
+                    "description": "Seed key",
+                    "type": "string",
+                    "example": "pm70h9j8cyymnil9veo9pmubsdxd6b08e7o6ne5aiuuk29bj1x9c7r0trgx8wh70"
+                }
+            }
+        },
+        "req.PostDecryptionErrorReportParams": {
+            "type": "object",
+            "required": [
+                "data",
+                "type"
+            ],
+            "properties": {
+                "data": {
+                    "description": "Detailed error data (JSON string)",
+                    "type": "string"
+                },
+                "groupId": {
+                    "description": "Group ID (optional)",
+                    "type": "string",
+                    "example": "4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca"
+                },
+                "traceId": {
+                    "description": "Trace ID (optional)",
+                    "type": "string",
+                    "example": "2f973c2b-89ab-4c2d-9768-1f07f3b665d7"
+                },
+                "type": {
+                    "description": "Error type (groupMetadata, groupGenkey, etc.)",
+                    "type": "string",
+                    "example": "groupMetadata"
+                }
+            }
+        },
+        "req.PostDisbandGroupParams": {
+            "type": "object",
+            "required": [
+                "eventList",
+                "versionNumber"
+            ],
+            "properties": {
+                "eventList": {
+                    "description": "Event list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.DisbandGroupVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.PostGenkeyUpdateParams": {
+            "type": "object",
+            "required": [
+                "genPubkey",
+                "memberGenkeyList",
+                "metadata",
+                "versionNumber"
+            ],
+            "properties": {
+                "eventList": {
+                    "description": "Nostr event list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genPubkey": {
+                    "description": "Generated public key",
+                    "type": "string"
+                },
+                "memberGenkeyList": {
+                    "description": "Member genkey list (no action field)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/req.GenkeyUpdateMemberGenkey"
+                    }
+                },
+                "metadata": {
+                    "description": "Metadata information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.GenkeyUpdateMetadata"
+                        }
+                    ]
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.GenkeyUpdateVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.PostGroupSyncParams": {
+            "type": "object",
+            "required": [
+                "versionNumber"
+            ],
+            "properties": {
+                "versionNumber": {
+                    "description": "Client current version number",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.GroupSyncVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.PostGroupUpgradeParams": {
+            "type": "object",
+            "required": [
+                "groupList"
+            ],
+            "properties": {
+                "groupList": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/req.GroupUpgradeItem"
+                    }
+                }
+            }
+        },
+        "req.PostMemberInviteNoReviewParams": {
+            "type": "object",
+            "required": [
+                "eventList",
+                "genPubkey",
+                "inviteeGenkeyList",
+                "versionNumber"
+            ],
+            "properties": {
+                "eventList": {
+                    "description": "Event list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genPubkey": {
+                    "description": "Inviter public key",
+                    "type": "string"
+                },
+                "inviteeGenkeyList": {
+                    "description": "Encrypted key list of the invited members",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/req.MemberGenkey"
+                    }
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.MemberOperationVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.PostMemberJoinGenkeyParams": {
+            "type": "object",
+            "required": [
+                "eventList",
+                "genPubkey",
+                "memberGenkey",
+                "versionNumber"
+            ],
+            "properties": {
+                "eventList": {
+                    "description": "Event list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genPubkey": {
+                    "type": "string"
+                },
+                "memberGenkey": {
+                    "description": "genkey information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.MemberGenkey"
+                        }
+                    ]
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.MemberOperationVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.PostMemberJoinParams": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "description": "Creation time (seconds, join by QR code)",
+                    "type": "integer"
+                },
+                "sharedPubkey": {
+                    "description": "Sharer public key (join by QR code)",
+                    "type": "string"
+                },
+                "sig": {
+                    "description": "Sharer signature (join by QR code)",
+                    "type": "string"
+                },
+                "version": {
+                    "description": "Client version number",
+                    "type": "string"
+                }
+            }
+        },
+        "req.PostMemberOperationParams": {
+            "type": "object",
+            "required": [
+                "eventList",
+                "genPubkey",
+                "memberGenkeyList",
+                "metadata",
+                "versionNumber"
+            ],
+            "properties": {
+                "eventList": {
+                    "description": "Event list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genPubkey": {
+                    "description": "Generated public key",
+                    "type": "string"
+                },
+                "memberGenkeyList": {
+                    "description": "Member generated key list",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/req.EncryptedKey"
+                    }
+                },
+                "metadata": {
+                    "description": "Group metadata (two-dimensional array format)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.MemberOperationMetadata"
+                        }
+                    ]
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.MemberOperationVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.PostMemberQuitParams": {
+            "type": "object",
+            "required": [
+                "eventList",
+                "versionNumber"
+            ],
+            "properties": {
+                "eventList": {
+                    "description": "Event list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genPubkey": {
+                    "description": "Generated public key (admin leaving the group)",
+                    "type": "string"
+                },
+                "memberGenkeyList": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/req.MemberGenkey"
+                    }
+                },
+                "metadata": {
+                    "description": "Required when an admin leaves the group",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.MemberQuitMetadata"
+                        }
+                    ]
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.MemberQuitVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.PostOwnerTransferHandleParams": {
+            "type": "object",
+            "required": [
+                "action",
+                "versionNumber"
+            ],
+            "properties": {
+                "action": {
+                    "description": "Action type: accepted - accept, rejected - reject, cancel - cancel",
+                    "type": "string",
+                    "enum": [
+                        "accept",
+                        "reject",
+                        "cancel"
+                    ],
+                    "example": "accept"
+                },
+                "eventList": {
+                    "description": "Event list (optional)",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genPubkey": {
+                    "description": "Generated public key (required when accepted)",
+                    "type": "string",
+                    "example": "d618a87017da38116302134625721a72d5a6befa90d5cfde0eacf8493a698e08"
+                },
+                "memberGenkeyList": {
+                    "description": "Member generated key list (required when accepted)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/req.EncryptedKey"
+                    }
+                },
+                "metadata": {
+                    "description": "Group metadata (required when accepted)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.OwnerTransferMetadata"
+                        }
+                    ]
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.OwnerTransferVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.PostOwnerTransferRequestParams": {
+            "type": "object",
+            "required": [
+                "createdAt",
+                "ownerSig",
+                "targetPubkey",
+                "versionNumber"
+            ],
+            "properties": {
+                "createdAt": {
+                    "description": "Creation time (millisecond timestamp)",
+                    "type": "integer",
+                    "example": 1234567890123
+                },
+                "ownerSig": {
+                    "description": "Group owner signature",
+                    "type": "string",
+                    "example": "sig"
+                },
+                "targetPubkey": {
+                    "description": "Transferee public key",
+                    "type": "string",
+                    "example": "2e4da7da7773c99ddd7b55530c2b633fabb1d4c8358cf91f567df00a4fc992d7"
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.OwnerTransferVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.PostUpdateMetadataParams": {
+            "type": "object",
+            "required": [
+                "eventList",
+                "metadataEncryptPubkey",
+                "versionNumber"
+            ],
+            "properties": {
+                "burnAfterRead": {
+                    "description": "Burn-after-reading configuration (optional)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.BurnAfterRead"
+                        }
+                    ]
+                },
+                "encryptedGenkeyWithClientKey": {
+                    "description": "genKey encrypted with the group owner / admin private key and the client public key (required when review is disabled)",
+                    "type": "string"
+                },
+                "eventList": {
+                    "description": "Event list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "metadataEncryptPubkey": {
+                    "description": "Current generation public key of the group (public key of the genKey used to encrypt the encrypted metadata fields)",
+                    "type": "string",
+                    "minLength": 2,
+                    "example": "d69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c"
+                },
+                "name": {
+                    "description": "Encrypted group name (optional)",
+                    "type": "string",
+                    "example": "New Group Name"
+                },
+                "notice": {
+                    "description": "Encrypted group notice (optional)",
+                    "type": "string",
+                    "example": "jsonString"
+                },
+                "picture": {
+                    "description": "Encrypted group picture URL (optional)",
+                    "type": "string",
+                    "example": "https://example.com/new-avatar.png"
+                },
+                "requireReview": {
+                    "description": "Review switch (optional, the old value is kept when omitted)",
+                    "type": "boolean"
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.UpdateMetadataVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.PostUpdateNicknameParams": {
+            "type": "object",
+            "required": [
+                "versionNumber"
+            ],
+            "properties": {
+                "alias": {
+                    "description": "New nickname",
+                    "type": "string"
+                },
+                "versionNumber": {
+                    "description": "Version information (required, the server does not validate the value)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/req.UpdateNicknameVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "req.RemoveGroupNoticesParams": {
+            "type": "object",
+            "properties": {
+                "noticeIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "req.UpdateMetadataVersionNumber": {
+            "type": "object",
+            "properties": {
+                "genkeyVer": {
+                    "description": "Generated key version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "memberVer": {
+                    "description": "Member version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "metadataVer": {
+                    "description": "Metadata version number, used to determine whether the app has the latest metadata (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "req.UpdateNicknameVersionNumber": {
+            "type": "object",
+            "properties": {
+                "genkeyVer": {
+                    "description": "Generated key version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "memberVer": {
+                    "description": "Member version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                },
+                "metadataVer": {
+                    "description": "Metadata version (0 is a valid initial value, so required cannot be used)",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "res.BurnAfterReadResponse": {
+            "type": "object",
+            "properties": {
+                "ttl": {
+                    "description": "Time to live (seconds)",
+                    "type": "integer",
+                    "example": 3600
+                },
+                "type": {
+                    "description": "Type",
+                    "type": "integer",
+                    "example": 0
+                }
+            }
+        },
+        "res.GenkeyItem": {
+            "type": "object",
+            "properties": {
+                "encryptPubkey": {
+                    "description": "Encryption public key",
+                    "type": "string",
+                    "example": "xxx"
+                },
+                "encryptedKey": {
+                    "description": "Encryption key",
+                    "type": "string",
+                    "example": "genkeya1"
+                },
+                "genkeyVer": {
+                    "description": "Generated key version",
+                    "type": "integer",
+                    "example": 121
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "groupA"
+                }
+            }
+        },
+        "res.GenkeyListResponse": {
+            "type": "object",
+            "properties": {
+                "genkeyList": {
+                    "description": "Returned in descending order of update time; full pagination of the differences between versions",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/res.GenkeyItem"
+                    }
+                },
+                "index": {
+                    "description": "Index for the next request (absent when the end has been reached)",
+                    "type": "string"
+                }
+            }
+        },
+        "res.GenkeyResponse": {
+            "type": "object",
+            "properties": {
+                "encryptPubkey": {
+                    "description": "EncryptPubkey is the group owner's pubkey when the group is created",
+                    "type": "string",
+                    "example": "3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0"
+                },
+                "encryptedKey": {
+                    "description": "Encrypted key",
+                    "type": "string",
+                    "example": "slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA="
+                }
+            }
+        },
+        "res.GetGroupNoticesResponseData": {
+            "type": "object",
+            "properties": {
+                "enteredAt": {
+                    "type": "integer"
+                },
+                "hasUnread": {
+                    "type": "boolean"
+                },
+                "notices": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/res.GroupNoticeItem"
+                    }
+                },
+                "unreadCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "res.GetJoinRequestsResponseData": {
+            "type": "object",
+            "properties": {
+                "hasMore": {
+                    "description": "Whether there are more",
+                    "type": "boolean",
+                    "example": true
+                },
+                "list": {
+                    "description": "Join request list",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/res.JoinRequestItem"
+                    }
+                },
+                "page": {
+                    "description": "Current page number",
+                    "type": "integer",
+                    "example": 1
+                },
+                "pageSize": {
+                    "description": "Items per page",
+                    "type": "integer",
+                    "example": 20
+                }
+            }
+        },
+        "res.GroupMemberListResponse": {
+            "type": "object",
+            "properties": {
+                "index": {
+                    "description": "Index for the next request (absent when the end has been reached)",
+                    "type": "string"
+                },
+                "memberList": {
+                    "description": "Member list",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/res.MemberGenkeyItem"
+                    }
+                }
+            }
+        },
+        "res.GroupMetadataResponse": {
+            "type": "object",
+            "properties": {
+                "burnAfterRead": {
+                    "description": "Burn-after-reading configuration",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.BurnAfterReadResponse"
+                        }
+                    ]
+                },
+                "createdAt": {
+                    "description": "Creation time (second timestamp)",
+                    "type": "integer",
+                    "example": 1766475654
+                },
+                "disbanded": {
+                    "description": "Whether the group is disbanded",
+                    "type": "boolean",
+                    "example": false
+                },
+                "encryptedGenkeyWithClientKey": {
+                    "description": "genKey encrypted with the client key (returned when review is disabled)",
+                    "type": "string"
+                },
+                "encryptedMetadata": {
+                    "description": "Encrypted metadata",
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "metadataEncryptPubkey": {
+                    "description": "Metadata encryption public key",
+                    "type": "string",
+                    "example": "d69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c"
+                },
+                "requireReview": {
+                    "description": "Whether review is required",
+                    "type": "boolean",
+                    "example": false
+                },
+                "version": {
+                    "description": "Minimum app version",
+                    "type": "string",
+                    "example": "1.7.3"
+                }
+            }
+        },
+        "res.GroupNoticeContent": {
+            "type": "object",
+            "properties": {
+                "applyId": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "integer"
+                },
+                "expiredAt": {
+                    "type": "integer"
+                },
+                "fromOwnerPubkey": {
+                    "type": "string"
+                },
+                "groupId": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "toOwnerPubkey": {
+                    "type": "string"
+                }
+            }
+        },
+        "res.GroupNoticeItem": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "$ref": "#/definitions/res.GroupNoticeContent"
+                },
+                "noticeId": {
+                    "type": "string"
+                },
+                "noticeType": {
+                    "type": "string"
+                }
+            }
+        },
+        "res.GroupSyncResponseData": {
+            "type": "object",
+            "properties": {
+                "adminList": {
+                    "description": "Returned when the metadata version does not match",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genkeyList": {
+                    "description": "Returned when the genkey version does not match",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/res.GenkeyItem"
+                    }
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string"
+                },
+                "memberList": {
+                    "description": "Returned when the member version does not match",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/res.MemberGenkeyItem"
+                    }
+                },
+                "metadata": {
+                    "description": "Returned when the metadata version does not match",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GroupMetadataResponse"
+                        }
+                    ]
+                },
+                "owner": {
+                    "description": "Returned when the metadata version does not match",
+                    "type": "string"
+                },
+                "versionNumber": {
+                    "description": "Latest server version number",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.VersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "res.JoinRequestItem": {
+            "type": "object",
+            "properties": {
+                "applicantPubkey": {
+                    "description": "Applicant pubkey",
+                    "type": "string",
+                    "example": "pubkey_user456"
+                },
+                "applicationAt": {
+                    "description": "Application time (millisecond timestamp)",
+                    "type": "integer",
+                    "example": 1705680000000
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca"
+                },
+                "sharedPubkey": {
+                    "description": "Sharer pubkey, reserved field",
+                    "type": "string",
+                    "example": "pubkey_inviter789"
+                }
+            }
+        },
+        "res.LatestGenkeyItem": {
+            "type": "object",
+            "properties": {
+                "encryptPubkey": {
+                    "description": "Encryption public key",
+                    "type": "string",
+                    "example": "zzz"
+                },
+                "encryptedKey": {
+                    "description": "Encryption key",
+                    "type": "string",
+                    "example": "genkeya3"
+                },
+                "genkeyVer": {
+                    "description": "Generated key version",
+                    "type": "integer",
+                    "example": 123
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "groupA"
+                },
+                "metadataEncryptPubkey": {
+                    "description": "Encryption public key of the generation the event belongs to",
+                    "type": "string",
+                    "example": "bbb"
+                },
+                "metadataEncryptedKey": {
+                    "description": "Key ciphertext of the generation the event belongs to",
+                    "type": "string",
+                    "example": "aaa"
+                },
+                "metadataEvent": {
+                    "description": "relay 3040 event",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.MetadataEvent"
+                        }
+                    ]
+                }
+            }
+        },
+        "res.LatestGenkeyListResponse": {
+            "type": "object",
+            "properties": {
+                "genkeyList": {
+                    "description": "Latest genkey list",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/res.LatestGenkeyItem"
+                    }
+                },
+                "index": {
+                    "description": "Index for the next request (absent when the end has been reached)",
+                    "type": "string"
+                }
+            }
+        },
+        "res.MemberAliasItem": {
+            "type": "object",
+            "properties": {
+                "alias": {
+                    "description": "Nickname",
+                    "type": "string",
+                    "example": "new nickname"
+                },
+                "pubkey": {
+                    "description": "Member public key",
+                    "type": "string",
+                    "example": "a3a1e540387ee5b90aacee83bec5eabe38a79bcee38ff1c83b1b82251afaae91"
+                },
+                "sortId": {
+                    "description": "Sort ID",
+                    "type": "integer",
+                    "example": 1375
+                }
+            }
+        },
+        "res.MemberGenkeyItem": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "description": "Action type (join/leave/rename, etc.)",
+                    "type": "string",
+                    "example": "join"
+                },
+                "alias": {
+                    "description": "Alias",
+                    "type": "string",
+                    "example": "AAA"
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "groupA"
+                },
+                "memberVer": {
+                    "description": "Member version",
+                    "type": "integer",
+                    "example": 121
+                },
+                "pubkey": {
+                    "description": "Member public key",
+                    "type": "string",
+                    "example": "pubkey123"
+                },
+                "role": {
+                    "description": "Role (admin/member)",
+                    "type": "string",
+                    "example": "admin"
+                },
+                "sortId": {
+                    "description": "Sort ID",
+                    "type": "integer",
+                    "example": 121
+                },
+                "status": {
+                    "description": "\"unhandled\" means whether the group key was updated by a generation change; lets admins decide whether a generation change is needed",
+                    "type": "string",
+                    "example": "unhandled"
+                }
+            }
+        },
+        "res.MetadataEvent": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "integer"
+                },
+                "pubkey": {
+                    "type": "string"
+                },
+                "sig": {
+                    "type": "string"
+                },
+                "tags": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "res.MetadataListResponse": {
+            "type": "object",
+            "properties": {
+                "index": {
+                    "description": "Index for the next request (absent when the end has been reached)",
+                    "type": "string"
+                },
+                "metadataList": {
+                    "description": "Returned in descending order of update time; full pagination of the differences between versions",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/res.PostCreateGroupResponseData"
+                    }
+                }
+            }
+        },
+        "res.PostAdminOperationResponseData": {
+            "type": "object",
+            "properties": {
+                "adminList": {
+                    "description": "Admin list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca"
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.VersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "res.PostCreateGroupResponseData": {
+            "type": "object",
+            "properties": {
+                "adminList": {
+                    "description": "Admin list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genkey": {
+                    "description": "genkey",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GenkeyResponse"
+                        }
+                    ]
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca"
+                },
+                "memberList": {
+                    "description": "Member list",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.MemberItem"
+                    }
+                },
+                "metadata": {
+                    "description": "Metadata",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GroupMetadataResponse"
+                        }
+                    ]
+                },
+                "owner": {
+                    "description": "Owner",
+                    "type": "string",
+                    "example": "3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0"
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.VersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "res.PostDisbandGroupResponseData": {
+            "type": "object",
+            "properties": {
+                "disbanded": {
+                    "description": "Disband status",
+                    "type": "boolean",
+                    "example": true
+                },
+                "disbandedAt": {
+                    "description": "Disband time (second timestamp)",
+                    "type": "integer",
+                    "example": 1705680000
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca"
+                },
+                "owner": {
+                    "description": "Group owner public key",
+                    "type": "string",
+                    "example": "3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0"
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.VersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "res.PostGenkeyUpdateResponseData": {
+            "type": "object",
+            "properties": {
+                "genkey": {
+                    "description": "Encrypted key information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GenkeyResponse"
+                        }
+                    ]
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string"
+                },
+                "metadata": {
+                    "description": "Metadata information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GroupMetadataResponse"
+                        }
+                    ]
+                },
+                "owner": {
+                    "description": "Group owner public key",
+                    "type": "string"
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.VersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "res.PostGroupUpgradeResponseData": {
+            "type": "object",
+            "properties": {
+                "failedList": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "successList": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "upgradeResult": {
+                    "type": "string"
+                }
+            }
+        },
+        "res.PostMemberInviteNoReviewResponseData": {
+            "type": "object",
+            "properties": {
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca"
+                },
+                "memberList": {
+                    "description": "Member list (members that were actually processed successfully)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.MemberItem"
+                    }
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.VersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "res.PostMemberJoinGenkeyResponseData": {
+            "type": "object",
+            "properties": {
+                "adminList": {
+                    "description": "Admin list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genkey": {
+                    "description": "genkey",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GenkeyResponse"
+                        }
+                    ]
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca"
+                },
+                "memberList": {
+                    "description": "Member list",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.MemberItem"
+                    }
+                },
+                "metadata": {
+                    "description": "Metadata",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/dto.GroupMetadata"
+                        }
+                    ]
+                },
+                "owner": {
+                    "description": "Owner",
+                    "type": "string",
+                    "example": "3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0"
+                },
+                "seed": {
+                    "description": "Seed",
+                    "type": "string",
+                    "example": "pm70h9j8cyymnil9veo9pmubsdxd6b08e7o6ne5aiuuk29bj1x9c7r0trgx8wh70"
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.VersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "res.PostMemberJoinResponseData": {
+            "type": "object",
+            "properties": {
+                "adminList": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genkey": {
+                    "$ref": "#/definitions/res.GenkeyResponse"
+                },
+                "groupId": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "$ref": "#/definitions/res.GroupMetadataResponse"
+                },
+                "owner": {
+                    "type": "string"
+                },
+                "state": {
+                    "type": "string"
+                },
+                "versionNumber": {
+                    "$ref": "#/definitions/res.VersionNumber"
+                }
+            }
+        },
+        "res.PostMemberOperationResponseData": {
+            "type": "object",
+            "properties": {
+                "adminList": {
+                    "description": "Admin list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genkey": {
+                    "description": "genkey",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GenkeyResponse"
+                        }
+                    ]
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca"
+                },
+                "memberList": {
+                    "description": "Member list (members that were actually processed successfully)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.MemberItem"
+                    }
+                },
+                "metadata": {
+                    "description": "Metadata",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GroupMetadataResponse"
+                        }
+                    ]
+                },
+                "owner": {
+                    "description": "Owner",
+                    "type": "string",
+                    "example": "3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0"
+                },
+                "versionNumber": {
+                    "$ref": "#/definitions/res.VersionNumber"
+                }
+            }
+        },
+        "res.PostMemberQuitResponseData": {
+            "type": "object"
+        },
+        "res.PostOwnerTransferHandleResponseData": {
+            "type": "object",
+            "properties": {
+                "adminList": {
+                    "description": "Admin list",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "genkey": {
+                    "description": "genkey",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GenkeyResponse"
+                        }
+                    ]
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca"
+                },
+                "metadata": {
+                    "description": "Metadata",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GroupMetadataResponse"
+                        }
+                    ]
+                },
+                "owner": {
+                    "description": "New group owner public key",
+                    "type": "string",
+                    "example": "3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0"
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.VersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "res.PostOwnerTransferRequestResponseData": {
+            "type": "object",
+            "properties": {
+                "applyId": {
+                    "description": "Request ID",
+                    "type": "string",
+                    "example": "b1db8bc5-cbd3-43a7-8ee4-41d3fd1d24eb"
+                },
+                "expiredAt": {
+                    "type": "integer"
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca"
+                },
+                "status": {
+                    "description": "Status: pending - waiting to be handled",
+                    "type": "string",
+                    "example": "pending"
+                },
+                "targetPubkey": {
+                    "description": "Transferee public key",
+                    "type": "string",
+                    "example": "2e4da7da7773c99ddd7b55530c2b633fabb1d4c8358cf91f567df00a4fc992d7"
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.VersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "res.PostUpdateMetadataResponseData": {
+            "type": "object",
+            "properties": {
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca"
+                },
+                "metadata": {
+                    "description": "Metadata (same format as CreateGroup)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GroupMetadataResponse"
+                        }
+                    ]
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.UpdateMetadataVersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "res.PostUpdateNicknameResponseData": {
+            "type": "object",
+            "properties": {
+                "alias": {
+                    "description": "New nickname",
+                    "type": "string",
+                    "example": "new name"
+                },
+                "groupId": {
+                    "description": "Group ID",
+                    "type": "string",
+                    "example": "4c6f21493eb1d0806ad394deb156dd9ff6d257edab623aac154d4125c3eb24ca"
+                },
+                "memberList": {
+                    "description": "Member list",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/res.MemberAliasItem"
+                    }
+                },
+                "versionNumber": {
+                    "description": "Version information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.VersionNumber"
+                        }
+                    ]
+                }
+            }
+        },
+        "res.RemoveGroupNoticesResponseData": {
+            "type": "object",
+            "properties": {
+                "deletedCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "res.Result-res_GenkeyListResponse": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GenkeyListResponse"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_GetGroupNoticesResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GetGroupNoticesResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_GetJoinRequestsResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GetJoinRequestsResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_GroupMemberListResponse": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GroupMemberListResponse"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_GroupSyncResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.GroupSyncResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_LatestGenkeyListResponse": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.LatestGenkeyListResponse"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_MetadataListResponse": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.MetadataListResponse"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostAdminOperationResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostAdminOperationResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostCreateGroupResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostCreateGroupResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostDisbandGroupResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostDisbandGroupResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostGenkeyUpdateResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostGenkeyUpdateResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostGroupUpgradeResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostGroupUpgradeResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostMemberInviteNoReviewResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostMemberInviteNoReviewResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostMemberJoinGenkeyResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostMemberJoinGenkeyResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostMemberJoinResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostMemberJoinResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostMemberOperationResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostMemberOperationResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostMemberQuitResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostMemberQuitResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostOwnerTransferHandleResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostOwnerTransferHandleResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostOwnerTransferRequestResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostOwnerTransferRequestResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostUpdateMetadataResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostUpdateMetadataResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_PostUpdateNicknameResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.PostUpdateNicknameResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.Result-res_RemoveGroupNoticesResponseData": {
+            "type": "object",
+            "required": [
+                "code",
+                "msg"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Code response code",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "Data response payload",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/res.RemoveGroupNoticesResponseData"
+                        }
+                    ]
+                },
+                "msg": {
+                    "description": "Msg response msg",
+                    "type": "string",
+                    "example": "success"
+                }
+            }
+        },
+        "res.UpdateMetadataVersionNumber": {
+            "type": "object",
+            "properties": {
+                "genkeyVer": {
+                    "description": "Generated key version",
+                    "type": "integer",
+                    "example": 1
+                },
+                "memberVer": {
+                    "description": "Member version",
+                    "type": "integer",
+                    "example": 1
+                },
+                "metadataVer": {
+                    "description": "Metadata version",
+                    "type": "integer",
+                    "example": 2
+                }
+            }
+        },
+        "res.VersionNumber": {
+            "type": "object",
+            "properties": {
+                "genkeyVer": {
+                    "description": "Generated key version",
+                    "type": "integer",
+                    "example": 1
+                },
+                "memberVer": {
+                    "description": "Member version",
+                    "type": "integer",
+                    "example": 1
+                },
+                "metadataVer": {
+                    "description": "Metadata version",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        }
+    }
+}

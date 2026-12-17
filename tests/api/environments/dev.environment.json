@@ -1,0 +1,49 @@
+{
+  "id": "dev-environment",
+  "name": "Development",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:9004",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "group_id",
+      "value": "0e50b6670c79f6f085a4bbf8bb48b7b95cea45231f516bd0473e8083bc15e968",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "actor_pubkey",
+      "value": "3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "User-Agent",
+      "value": "Version/1.8.2 Build/264 OS/ios OSVersion/18.4 Device/iPhone15,2 Resolution/1179*2556 Env/98 Language/zh-Hans AppName/Mosavi BuildConfig/Release TimeZoneID/Asia/Tokyo TimeZone/UTC+09:00",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "memberVer",
+      "value": "1",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "genkeyVer",
+      "value": "1",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "metadataVer",
+      "value": "1",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

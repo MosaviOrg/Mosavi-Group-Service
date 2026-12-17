@@ -1,0 +1,56 @@
+{
+  "id": "ci-environment",
+  "name": "CI",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:9004",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "actor_pubkey",
+      "value": "3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "User-Agent",
+      "value": "Version/1.8.2 Build/264 OS/ios OSVersion/18.4 Device/iPhone15,2 Resolution/1179*2556 Env/98 Language/zh-Hans AppName/Mosavi BuildConfig/Release TimeZoneID/Asia/Tokyo TimeZone/UTC+09:00",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "memberVer",
+      "value": "1",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "genkeyVer",
+      "value": "1",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "metadataVer",
+      "value": "1",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "test_seed",
+      "value": "pm70h9j8cyymnil9veo9pmubsdxd6b08e7o6ne5aiuuk29bj1x9c7r0trgx8wh70",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "test_gen_pubkey",
+      "value": "d69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}
+

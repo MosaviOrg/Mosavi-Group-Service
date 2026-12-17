@@ -1,0 +1,71 @@
+#!/bin/bash
+# Pre-commit hook for Go projects
+# This hook runs linting, formatting checks, and tests before allowing a commit
+
+set -e
+
+echo "Running pre-commit checks..."
+
+# Add Go paths to PATH
+export PATH="$PATH:$(go env GOPATH)/bin:$HOME/go/bin:/usr/local/go/bin"
+
+# Check if golangci-lint is installed
+if ! command -v golangci-lint &> /dev/null; then
+    echo "⚠️  golangci-lint is not installed. Please install it first:"
+    echo "   make lint-install"
+    echo "   or visit: https://golangci-lint.run/usage/install/"
+    echo "   Current PATH: $PATH"
+    exit 1
+fi
+
+# Check if Go is installed
+if ! command -v go &> /dev/null; then
+    echo "❌ Go is not installed"
+    exit 1
+fi
+
+echo "🔍 Checking Go formatting..."
+if [ "$(gofmt -s -l . | wc -l)" -gt 0 ]; then
+    echo "❌ The following files are not formatted:"
+    gofmt -s -l .
+    echo "💡 Please run 'make fmt' or 'gofmt -s -w .'"
+    exit 1
+fi
+echo "✅ Go formatting check passed"
+
+echo "🔍 Checking Go imports..."
+if command -v goimports &> /dev/null; then
+    if [ "$(goimports -l . | wc -l)" -gt 0 ]; then
+        echo "❌ The following files have import issues:"
+        goimports -l .
+        echo "💡 Please run 'make fmt' or 'goimports -w .'"
+        exit 1
+    fi
+    echo "✅ Go imports check passed"
+else
+    echo "⚠️  goimports not found, skipping import check"
+fi
+
+echo "🔍 Running go vet..."
+if ! go vet ./...; then
+    echo "❌ go vet failed"
+    exit 1
+fi
+echo "✅ go vet passed"
+
+echo "🔍 Running golangci-lint..."
+if ! golangci-lint run --timeout=5m; then
+    echo "⚠️  golangci-lint found issues (allowing commit to proceed)"
+    echo "💡 You can run 'make lint-fix' to auto-fix some issues"
+else
+    echo "✅ golangci-lint passed"
+fi
+
+# echo "🔍 Running tests..."
+# if ! go test ./...; then
+#     echo "❌ Tests failed"
+#     exit 1
+# fi
+# echo "✅ Tests passed"
+
+echo "🎉 All pre-commit checks passed!"

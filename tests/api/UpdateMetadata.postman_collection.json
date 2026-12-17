@@ -1,0 +1,1499 @@
+{
+  "info": {
+    "_postman_id": "update-metadata-api-tests",
+    "name": "UpdateMetadata API Integration Tests",
+    "description": "API Integration tests for POST /v1/groups/{groupId}/metadata/update endpoint.\n\nTests are designed to run sequentially. Version numbers are managed dynamically via environment variables.\n\nTest Structure:\n- 00-Setup: Get current version numbers from server\n- Happy Path: Success scenarios\n- Error Cases: Error handling validation\n- Boundary Tests: Edge case validation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00-Setup",
+      "description": "Setup step to create a test group and fetch version numbers before running tests.",
+      "item": [
+        {
+          "name": "Create Test Group",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Generate a unique group for this test run",
+                  "var timestamp = Date.now();",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testSeed = pm.environment.get('test_seed') || 'pm70h9j8cyymnil9veo9pmubsdxd6b08e7o6ne5aiuuk29bj1x9c7r0trgx8wh70';",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "var body = {",
+                  "    seed: testSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: 'Test Group ' + timestamp,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));",
+                  "console.log('Creating test group with timestamp: ' + timestamp);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "// Extract and save group_id for subsequent tests",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 0 && jsonData.data && jsonData.data.groupId) {",
+                  "    pm.environment.set('group_id', jsonData.data.groupId);",
+                  "    console.log('Created group with ID: ' + jsonData.data.groupId);",
+                  "",
+                  "    // Also save version numbers from create response",
+                  "    if (jsonData.data.versionNumber) {",
+                  "        pm.environment.set('memberVer', jsonData.data.versionNumber.memberVer.toString());",
+                  "        pm.environment.set('genkeyVer', jsonData.data.versionNumber.genkeyVer.toString());",
+                  "        pm.environment.set('metadataVer', jsonData.data.versionNumber.metadataVer.toString());",
+                  "        console.log('Initial versions - memberVer: ' + jsonData.data.versionNumber.memberVer +",
+                  "                    ', genkeyVer: ' + jsonData.data.versionNumber.genkeyVer +",
+                  "                    ', metadataVer: ' + jsonData.data.versionNumber.metadataVer);",
+                  "    }",
+                  "} else {",
+                  "    console.error('Failed to create group: ' + JSON.stringify(jsonData));",
+                  "    pm.expect.fail('Group creation failed');",
+                  "}",
+                  "",
+                  "pm.test('Group ID is saved to environment', function () {",
+                  "    pm.expect(pm.environment.get('group_id')).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=create-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "create-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Current Version Numbers",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Build request body to get current metadata",
+                  "var body = {",
+                  "    groups: [{",
+                  "        groupId: pm.environment.get('group_id'),",
+                  "        metadataVer: 0  // Request full metadata",
+                  "    }]",
+                  "};",
+                  "pm.environment.set('setupRequestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "// Extract and save version numbers",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 0 && jsonData.data && jsonData.data.groups && jsonData.data.groups.length > 0) {",
+                  "    var group = jsonData.data.groups[0];",
+                  "    if (group.versionNumber) {",
+                  "        pm.environment.set('memberVer', group.versionNumber.memberVer.toString());",
+                  "        pm.environment.set('genkeyVer', group.versionNumber.genkeyVer.toString());",
+                  "        pm.environment.set('metadataVer', group.versionNumber.metadataVer.toString());",
+                  "        console.log('Setup complete - memberVer: ' + group.versionNumber.memberVer + ",
+                  "                    ', genkeyVer: ' + group.versionNumber.genkeyVer + ",
+                  "                    ', metadataVer: ' + group.versionNumber.metadataVer);",
+                  "    }",
+                  "} else {",
+                  "    console.warn('Could not fetch version numbers, using defaults');",
+                  "    pm.environment.set('memberVer', '1');",
+                  "    pm.environment.set('genkeyVer', '1');",
+                  "    pm.environment.set('metadataVer', '1');",
+                  "}",
+                  "",
+                  "pm.test('Version numbers extracted successfully', function () {",
+                  "    pm.expect(pm.environment.get('metadataVer')).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{setupRequestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/metadata/list?requestId=setup-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "metadata", "list"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "setup-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Happy Path",
+      "item": [
+        {
+          "name": "Update group name",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Build request body with current version numbers from environment",
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    name: 'encrypted-new-group-name',",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test('Response contains correct groupId', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.groupId).to.eql(pm.environment.get('group_id'));",
+                  "});",
+                  "",
+                  "// Update environment variables with new version numbers",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 0 && jsonData.data && jsonData.data.versionNumber) {",
+                  "    pm.environment.set('memberVer', jsonData.data.versionNumber.memberVer);",
+                  "    pm.environment.set('genkeyVer', jsonData.data.versionNumber.genkeyVer);",
+                  "    pm.environment.set('metadataVer', jsonData.data.versionNumber.metadataVer);",
+                  "    console.log('Updated metadataVer to: ' + jsonData.data.versionNumber.metadataVer);",
+                  "}",
+                  "",
+                  "pm.test('Response contains updated name in metadata', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var metadata = jsonData.data.metadata.encryptedMetadata;",
+                  "    var nameField = metadata.find(item => item[0] === 'name');",
+                  "    pm.expect(nameField[1]).to.eql('encrypted-new-group-name');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Update group picture",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    picture: 'https://example.com/new-avatar.png',",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "// Update environment variables with new version numbers",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 0 && jsonData.data && jsonData.data.versionNumber) {",
+                  "    pm.environment.set('memberVer', jsonData.data.versionNumber.memberVer);",
+                  "    pm.environment.set('genkeyVer', jsonData.data.versionNumber.genkeyVer);",
+                  "    pm.environment.set('metadataVer', jsonData.data.versionNumber.metadataVer);",
+                  "}",
+                  "",
+                  "pm.test('Response contains updated picture', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var metadata = jsonData.data.metadata.encryptedMetadata;",
+                  "    var pictureField = metadata.find(item => item[0] === 'picture');",
+                  "    pm.expect(pictureField[1]).to.eql('https://example.com/new-avatar.png');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Update group notice",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    notice: 'encrypted-group-notice',",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "// Update environment variables with new version numbers",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 0 && jsonData.data && jsonData.data.versionNumber) {",
+                  "    pm.environment.set('memberVer', jsonData.data.versionNumber.memberVer);",
+                  "    pm.environment.set('genkeyVer', jsonData.data.versionNumber.genkeyVer);",
+                  "    pm.environment.set('metadataVer', jsonData.data.versionNumber.metadataVer);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Enable review (requireReview: true)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    requireReview: true,",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test('requireReview is true', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.metadata.requireReview).to.eql(true);",
+                  "});",
+                  "",
+                  "// Update environment variables with new version numbers",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 0 && jsonData.data && jsonData.data.versionNumber) {",
+                  "    pm.environment.set('memberVer', jsonData.data.versionNumber.memberVer);",
+                  "    pm.environment.set('genkeyVer', jsonData.data.versionNumber.genkeyVer);",
+                  "    pm.environment.set('metadataVer', jsonData.data.versionNumber.metadataVer);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Disable review with encryptedGenkeyWithClientKey",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    requireReview: false,",
+                  "    encryptedGenkeyWithClientKey: 'encrypted-genkey-xxx',",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test('requireReview is false', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.metadata.requireReview).to.eql(false);",
+                  "});",
+                  "",
+                  "// Update environment variables with new version numbers",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 0 && jsonData.data && jsonData.data.versionNumber) {",
+                  "    pm.environment.set('memberVer', jsonData.data.versionNumber.memberVer);",
+                  "    pm.environment.set('genkeyVer', jsonData.data.versionNumber.genkeyVer);",
+                  "    pm.environment.set('metadataVer', jsonData.data.versionNumber.metadataVer);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Update burnAfterRead",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    burnAfterRead: {",
+                  "        type: 1,",
+                  "        ttl: 3600",
+                  "    },",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test('burnAfterRead is set correctly', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.metadata.burnAfterRead.type).to.eql(1);",
+                  "    pm.expect(jsonData.data.metadata.burnAfterRead.ttl).to.eql(3600);",
+                  "});",
+                  "",
+                  "// Update environment variables with new version numbers",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 0 && jsonData.data && jsonData.data.versionNumber) {",
+                  "    pm.environment.set('memberVer', jsonData.data.versionNumber.memberVer);",
+                  "    pm.environment.set('genkeyVer', jsonData.data.versionNumber.genkeyVer);",
+                  "    pm.environment.set('metadataVer', jsonData.data.versionNumber.metadataVer);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Cases",
+      "description": "These tests verify error handling. They use current version numbers but are expected to fail for other reasons.",
+      "item": [
+        {
+          "name": "Missing pubkey header",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 6400 or 6404 (invalid request / missing pubkey)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect([6400, 6404]).to.include(jsonData.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Missing versionNumber",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    name: 'new-name',",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 6407 (missing versionNumber)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect([6407]).to.include(jsonData.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Missing metadataEncryptPubkey",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 6402 (missing metadataEncryptPubkey)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect([6402]).to.include(jsonData.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Missing eventList",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c'",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 6402 (missing eventList)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect([6402]).to.include(jsonData.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Group not found",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: 1,",
+                  "        genkeyVer: 1,",
+                  "        metadataVer: 1",
+                  "    },",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 6601 (group not found)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(6601);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/non-existent-group-id/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "non-existent-group-id", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Disable review without encryptedGenkeyWithClientKey",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    requireReview: false,",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 6400 (missing encryptedGenkeyWithClientKey)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(6400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Version mismatch",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Use an outdated metadataVer to trigger version mismatch",
+                  "var currentVer = parseInt(pm.environment.get('metadataVer')) || 1;",
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: currentVer - 1  // Intentionally use outdated version",
+                  "    },",
+                  "    name: 'test-version-mismatch',",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 6407 (version mismatch)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(6407);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Boundary Tests",
+      "item": [
+        {
+          "name": "Empty string name",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    name: '',",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "// Update environment variables with new version numbers",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 0 && jsonData.data && jsonData.data.versionNumber) {",
+                  "    pm.environment.set('memberVer', jsonData.data.versionNumber.memberVer);",
+                  "    pm.environment.set('genkeyVer', jsonData.data.versionNumber.genkeyVer);",
+                  "    pm.environment.set('metadataVer', jsonData.data.versionNumber.metadataVer);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Empty eventList array",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "// Update environment variables with new version numbers",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 0 && jsonData.data && jsonData.data.versionNumber) {",
+                  "    pm.environment.set('memberVer', jsonData.data.versionNumber.memberVer);",
+                  "    pm.environment.set('genkeyVer', jsonData.data.versionNumber.genkeyVer);",
+                  "    pm.environment.set('metadataVer', jsonData.data.versionNumber.metadataVer);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        },
+        {
+          "name": "Only required fields (no optional fields)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var body = {",
+                  "    versionNumber: {",
+                  "        memberVer: parseInt(pm.environment.get('memberVer')) || 1,",
+                  "        genkeyVer: parseInt(pm.environment.get('genkeyVer')) || 1,",
+                  "        metadataVer: parseInt(pm.environment.get('metadataVer')) || 1",
+                  "    },",
+                  "    metadataEncryptPubkey: 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c',",
+                  "    eventList: []",
+                  "};",
+                  "pm.environment.set('requestBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "// Update environment variables with new version numbers",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 0 && jsonData.data && jsonData.data.versionNumber) {",
+                  "    pm.environment.set('memberVer', jsonData.data.versionNumber.memberVer);",
+                  "    pm.environment.set('genkeyVer', jsonData.data.versionNumber.genkeyVer);",
+                  "    pm.environment.set('metadataVer', jsonData.data.versionNumber.metadataVer);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/{{group_id}}/metadata/update",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "{{group_id}}", "metadata", "update"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:9004",
+      "type": "string"
+    },
+    {
+      "key": "group_id",
+      "value": "0e50b6670c79f6f085a4bbf8bb48b7b95cea45231f516bd0473e8083bc15e968",
+      "type": "string"
+    },
+    {
+      "key": "actor_pubkey",
+      "value": "3a804d0eb638f175b14c2f066bf6aa554fb2f36468c9ab71da05d0ad81edc2e0",
+      "type": "string"
+    },
+    {
+      "key": "User-Agent",
+      "value": "Version/1.8.2 Build/264 OS/ios OSVersion/18.4 Device/iPhone15,2",
+      "type": "string"
+    },
+    {
+      "key": "memberVer",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "genkeyVer",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "metadataVer",
+      "value": "1",
+      "type": "string"
+    }
+  ]
+}

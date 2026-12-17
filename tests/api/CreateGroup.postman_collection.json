@@ -1,0 +1,1573 @@
+{
+  "info": {
+    "_postman_id": "create-group-api-tests",
+    "name": "CreateGroup API Integration Tests",
+    "description": "API Integration tests for POST /v1/groups/create endpoint.\n\nTests are designed to run sequentially or in parallel with other Collections.\n\nTest Structure:\n- Happy Path: Success scenarios with various configurations\n- Error Cases: Error handling validation\n- Boundary Tests: Edge case validation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Happy Path",
+      "description": "Success scenarios for creating groups with various configurations.",
+      "item": [
+        {
+          "name": "Create group with minimal required fields",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Generate unique seed for parallel execution safety",
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'test' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrst';",
+                  "// Ensure seed is exactly 64 characters",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: 'Test Group Minimal ' + timestamp,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));",
+                  "pm.environment.set('test_unique_seed', uniqueSeed);",
+                  "console.log('Creating group with unique seed: ' + uniqueSeed.substring(0, 20) + '...');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test('Response contains groupId', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('groupId');",
+                  "    pm.expect(jsonData.data.groupId).to.not.be.empty;",
+                  "});",
+                  "",
+                  "pm.test('Response contains versionNumber', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('versionNumber');",
+                  "    pm.expect(jsonData.data.versionNumber).to.have.property('memberVer');",
+                  "    pm.expect(jsonData.data.versionNumber).to.have.property('genkeyVer');",
+                  "    pm.expect(jsonData.data.versionNumber).to.have.property('metadataVer');",
+                  "});",
+                  "",
+                  "pm.test('Initial version numbers are 1', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.versionNumber.memberVer).to.eql(1);",
+                  "    pm.expect(jsonData.data.versionNumber.genkeyVer).to.eql(1);",
+                  "    pm.expect(jsonData.data.versionNumber.metadataVer).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test('Response contains metadata', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('metadata');",
+                  "});",
+                  "",
+                  "pm.test('Response contains genkey', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('genkey');",
+                  "});",
+                  "",
+                  "pm.test('Response contains memberList with creator', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('memberList');",
+                  "    pm.expect(jsonData.data.memberList).to.be.an('array');",
+                  "    pm.expect(jsonData.data.memberList.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "// Save group_id for other tests in this collection",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 0 && jsonData.data && jsonData.data.groupId) {",
+                  "    pm.environment.set('created_group_id', jsonData.data.groupId);",
+                  "    pm.environment.set('memberVer', jsonData.data.versionNumber.memberVer.toString());",
+                  "    pm.environment.set('genkeyVer', jsonData.data.versionNumber.genkeyVer.toString());",
+                  "    pm.environment.set('metadataVer', jsonData.data.versionNumber.metadataVer.toString());",
+                  "    console.log('Created group with ID: ' + jsonData.data.groupId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=create-minimal-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "create-minimal-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create group with all metadata fields",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Generate unique seed",
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'full' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrs';",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: 'Full Metadata Group ' + timestamp,",
+                  "        picture: 'https://example.com/group-avatar.png',",
+                  "        notice: 'Welcome to the group! This is our notice.',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: 'encrypted-genkey-data',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));",
+                  "console.log('Creating group with full metadata');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test('Metadata contains all fields', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var metadata = jsonData.data.metadata;",
+                  "    pm.expect(metadata).to.have.property('encryptedMetadata');",
+                  "    pm.expect(metadata.encryptedMetadata).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('Metadata contains name field', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var metadata = jsonData.data.metadata.encryptedMetadata;",
+                  "    var nameField = metadata.find(item => item[0] === 'name');",
+                  "    pm.expect(nameField).to.not.be.undefined;",
+                  "    pm.expect(nameField[1]).to.include('Full Metadata Group');",
+                  "});",
+                  "",
+                  "pm.test('Metadata contains picture field', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var metadata = jsonData.data.metadata.encryptedMetadata;",
+                  "    var pictureField = metadata.find(item => item[0] === 'picture');",
+                  "    pm.expect(pictureField).to.not.be.undefined;",
+                  "    pm.expect(pictureField[1]).to.eql('https://example.com/group-avatar.png');",
+                  "});",
+                  "",
+                  "pm.test('Metadata contains notice field', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var metadata = jsonData.data.metadata.encryptedMetadata;",
+                  "    var noticeField = metadata.find(item => item[0] === 'notice');",
+                  "    pm.expect(noticeField).to.not.be.undefined;",
+                  "});",
+                  "",
+                  "pm.test('Metadata contains requireReview field', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.metadata).to.have.property('requireReview');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=create-full-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "create-full-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create group with requireReview enabled",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'revw' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrs';",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: 'Review Enabled Group ' + timestamp,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: true,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));",
+                  "console.log('Creating group with requireReview=true');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test('requireReview is true in metadata', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.metadata.requireReview).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=create-review-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "create-review-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create group with multiple initial members",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'mult' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrs';",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var secondUserPubkey = pm.environment.get('second_user_pubkey') || '14d0b912a897cf015b02fe6c3c3d76355e7bf0299e2f98478fd806ec24b98b6f';",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        },",
+                  "        {",
+                  "            pubkey: secondUserPubkey,",
+                  "            encryptedKey: 'W+9P06IoH32ErrZDxq7VFIF4HakU6P0vJSfviarKauZLdABYaJgA6QVeosFdB6re85WH33oRPh8GjQBT2Ww3S3iWGFxz9uh5kw/bx2r8DpBRuurg5XstTurUOz4+jzz28FC36UOUMk+SUlck+ZHelkZ5wLQxG2jWBWazmzkgdQ6ZFqI='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: 'Multi-Member Group ' + timestamp,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));",
+                  "console.log('Creating group with multiple members');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test('memberList contains 2 members', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.memberList).to.be.an('array');",
+                  "    pm.expect(jsonData.data.memberList.length).to.eql(2);",
+                  "});",
+                  "",
+                  "pm.test('First member (owner) is in memberList', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "    var ownerMember = jsonData.data.memberList.find(m => m.pubkey === actorPubkey);",
+                  "    pm.expect(ownerMember).to.not.be.undefined;",
+                  "    pm.expect(ownerMember.pubkey).to.eql(actorPubkey);",
+                  "});",
+                  "",
+                  "pm.test('Second member is in memberList', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var secondUserPubkey = pm.environment.get('second_user_pubkey') || '14d0b912a897cf015b02fe6c3c3d76355e7bf0299e2f98478fd806ec24b98b6f';",
+                  "    var regularMember = jsonData.data.memberList.find(m => m.pubkey === secondUserPubkey);",
+                  "    pm.expect(regularMember).to.not.be.undefined;",
+                  "    pm.expect(regularMember.pubkey).to.eql(secondUserPubkey);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=create-multi-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "create-multi-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create group with eventList",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'evnt' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrs';",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: 'Event Group ' + timestamp,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: ['event1-' + timestamp, 'event2-' + timestamp]",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));",
+                  "console.log('Creating group with eventList');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test('Group created successfully with eventList', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.groupId).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=create-event-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "create-event-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Cases",
+      "description": "Error handling validation for CreateGroup endpoint.",
+      "item": [
+        {
+          "name": "Missing seed field",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = Date.now();",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "// Missing seed field",
+                  "var body = {",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: 'Test Group ' + timestamp,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code indicates parameter error (6402)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(6402);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates format error', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.msg).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=error-missing-seed-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "error-missing-seed-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Missing genPubkey field",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'err1' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrs';",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "// Missing genPubkey field",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: 'Test Group ' + timestamp,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code indicates parameter error (6402)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(6402);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates format error', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.msg).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=error-missing-genpubkey-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "error-missing-genpubkey-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Empty memberGenkeyList",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'err2' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrs';",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "// Empty memberGenkeyList",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [],",
+                  "    metadata: {",
+                  "        name: 'Test Group ' + timestamp,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Empty memberGenkeyList is allowed - group created successfully', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    // Server allows empty memberGenkeyList and creates group with owner from pubkey header",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "    pm.expect(jsonData.data.groupId).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=error-empty-members-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "error-empty-members-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Missing metadata.name field",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'err3' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrs';",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "// Missing metadata.name",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code indicates parameter error (6402)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(6402);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates format error', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.msg).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=error-missing-name-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "error-missing-name-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Missing pubkey header",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'err4' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrs';",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: 'Test Group ' + timestamp,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code indicates error', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    // Missing pubkey header should return an error",
+                  "    pm.expect(jsonData.code).to.not.eql(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=error-missing-pubkey-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "error-missing-pubkey-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invalid JSON body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code indicates error', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.not.eql(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ invalid json }"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=error-invalid-json-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "error-invalid-json-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Boundary Tests",
+      "description": "Edge case validation for CreateGroup endpoint.",
+      "item": [
+        {
+          "name": "Create group with very long name",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'bnd1' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrs';",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "// Very long name (500 characters)",
+                  "var longName = 'A'.repeat(500);",
+                  "",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: longName,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));",
+                  "console.log('Creating group with 500-char name');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Group created successfully with long name', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    // Either succeeds (code=0) or rejects with validation error",
+                  "    if (jsonData.code === 0) {",
+                  "        pm.expect(jsonData.data.groupId).to.not.be.empty;",
+                  "    } else {",
+                  "        // Validation error is also acceptable",
+                  "        pm.expect(jsonData.code).to.be.oneOf([6400, 6501]);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=boundary-long-name-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "boundary-long-name-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create group with special characters in name",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'bnd2' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrs';",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "// Special characters including emoji",
+                  "var specialName = 'Test group 🎉🚀 Test<>\"\\'{}&%$#@! ' + timestamp;",
+                  "",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: specialName,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));",
+                  "console.log('Creating group with special characters: ' + specialName);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test('Group created successfully with special characters', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.groupId).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=boundary-special-chars-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "boundary-special-chars-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create group with Unicode name",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'bnd3' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrs';",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "// Multi-language Unicode name",
+                  "var unicodeName = '日本語グループ 한국어그룹 العربية中文组 ' + timestamp;",
+                  "",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: unicodeName,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));",
+                  "console.log('Creating group with Unicode name: ' + unicodeName);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test('Group created successfully with Unicode name', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.groupId).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=boundary-unicode-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "boundary-unicode-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create group with minimum required name",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = Date.now();",
+                  "var randomPart = Math.random().toString(36).substring(2, 15);",
+                  "var uniqueSeed = 'bnd4' + timestamp + randomPart + 'seed1234567890abcdefghijklmnopqrs';",
+                  "uniqueSeed = uniqueSeed.substring(0, 64);",
+                  "",
+                  "var actorPubkey = pm.environment.get('actor_pubkey');",
+                  "var testGenPubkey = pm.environment.get('test_gen_pubkey') || 'd69cb4833843a4342bbc4060478604cdaece82903d14c1fac7fff4757219ef2c';",
+                  "",
+                  "// Minimum name (1 character)",
+                  "var minName = 'A';",
+                  "",
+                  "var body = {",
+                  "    seed: uniqueSeed,",
+                  "    genPubkey: testGenPubkey,",
+                  "    memberGenkeyList: [",
+                  "        {",
+                  "            pubkey: actorPubkey,",
+                  "            encryptedKey: 'slPB2U8klZj0LyLmav2Iggfd+GrPMuE8Er0wQe1ssK3NGPv6Nlq9scpcCAgcCuA7xjBAyj+ewgdS21PUAcIc7AwfbcKHYaJHgzh//rb4zFKS3vVaHiabkReHIUnsOjIpfAvgwik6qYzTzFGUAES+dGxGq0uuH45n6c21dlcTO46bGbA='",
+                  "        }",
+                  "    ],",
+                  "    metadata: {",
+                  "        name: minName,",
+                  "        picture: '',",
+                  "        notice: '',",
+                  "        requireReview: false,",
+                  "        encryptedGenkeyWithClientKey: '',",
+                  "        metadataEncryptPubkey: testGenPubkey",
+                  "    },",
+                  "    eventList: []",
+                  "};",
+                  "",
+                  "pm.environment.set('createGroupBody', JSON.stringify(body));",
+                  "console.log('Creating group with minimum name: ' + minName);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response code is 0 (success)', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test('Group created successfully with minimum name', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.groupId).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "pubkey",
+                "value": "{{actor_pubkey}}"
+              },
+              {
+                "key": "User-Agent",
+                "value": "{{User-Agent}}"
+              },
+              {
+                "key": "TimeStamp",
+                "value": "{{$timestamp}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createGroupBody}}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/groups/create?requestId=boundary-min-name-{{$timestamp}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "groups", "create"],
+              "query": [
+                {
+                  "key": "requestId",
+                  "value": "boundary-min-name-{{$timestamp}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+
